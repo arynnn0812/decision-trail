@@ -1,0 +1,16 @@
+{
+  "name": "decision-trail",
+  "version": "0.1.0",
+  "description": "Decision Trail: capture, explain and check team decisions in Jira and Confluence (Codegeist 2026)",
+  "main": "index.js",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.11",
+    "react": "^18.2.0"
+  }
+}

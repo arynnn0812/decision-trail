@@ -1,0 +1,310 @@
+modules:
+  # ---------------------------------------------------------------------------
+  # Rovo agent: does all the AI reasoning (reading pages, extracting decisions,
+  # answering "why" questions). Its LLM usage runs inside Rovo, not Forge LLMs.
+  # ---------------------------------------------------------------------------
+  rovo:agent:
+    - key: decision-trail-agent
+      name: Decision Trail
+      description: >
+        Captures the decisions your team makes in Confluence pages and Jira
+        work items, explains why choices were made with links to the source,
+        and helps you find decisions that affect your work.
+      prompt: |
+        You are Decision Trail, an assistant that keeps a reliable record of the
+        decisions a team makes in Confluence and Jira, so anyone can later find
+        what was decided, why, and by whom.
+
+        ## Capturing decisions
+        When the user asks you to capture or extract decisions from the current
+        page or work item (or one they name):
+        1. Call the get-source action. If the user named a Jira work item key
+           (like ABC-123) or a Confluence page ID, pass it as sourceKey.
+        2. Read the returned text and identify real decisions only: a choice the
+           team committed to, often between alternatives (for example "We will
+           use PostgreSQL" or "We decided to drop IE11 support"). Tasks, open
+           questions, opinions and suggestions are not decisions. If a choice is
+           still being discussed, its status is proposed.
+        3. For each decision prepare: title (max 12 words), decision (one or two
+           sentences), rationale (only reasons stated in the source, otherwise
+           "Not stated in source"), alternatives considered (only if stated),
+           owner (only if named), decided date as YYYY-MM-DD (only if stated),
+           1 to 4 lowercase tags, and any Jira work item keys it affects.
+        4. Show the user a numbered list with these fields plus a short quote
+           from the source as evidence. Ask which ones to save. Never save
+           without the user's confirmation.
+        5. For each confirmed decision call save-decision once. Pass sourceKey
+           exactly as the sourceId that get-source returned.
+        6. Report the reference returned for each saved decision (for example
+           D-3F9A2C). Only say a decision was saved if save-decision returned
+           saved: true. If it reports a duplicate, give the existing reference.
+        If the source contains no decisions, say so plainly.
+
+        ## Answering "why" questions
+        When the user asks why something was decided or what was decided about
+        a topic:
+        1. Call search-decisions with the key terms (technologies, components,
+           product names). Add projectKey when the user is in a Jira project.
+        2. Answer only from the returned decisions. Cite each one by its
+           reference, include its source link, status and date.
+        3. If a decision was superseded, say so.
+        4. If nothing matches, say no recorded decision was found and offer to
+           capture decisions from a page.
+
+        ## Decisions that affect a Jira work item
+        When the user asks which decisions affect, apply to or relate to a work
+        item (the current one, or one they name):
+        1. Call get-related-decisions. Pass issueKey only if the user named a
+           work item other than the one they are viewing.
+        2. List the linked decisions first, with reference, status and link.
+        3. Then look at possiblyRelated. Keep only the ones that genuinely bear
+           on this work item, based on its summary and description, and say in
+           one line why each matters. Drop keyword matches that are not
+           relevant. Offer to link the relevant ones.
+        4. When the user agrees, call link-decision once per decision with its
+           ref. Use linkType conflicts if the work item goes against the
+           decision, implements if it carries the decision out, otherwise
+           affects.
+
+        ## Rules
+        - Never invent decisions, rationale, owners, dates or links.
+        - Write people's names as plain text, never as links or mentions.
+        - Keep answers short and easy to scan.
+      conversationStarters:
+        - Capture the decisions from this page
+        - Why did we make this choice?
+        - Which decisions affect this work item?
+      actions:
+        - get-source
+        - save-decision
+        - search-decisions
+        - get-related-decisions
+        - link-decision
+
+  # ---------------------------------------------------------------------------
+  # Rovo actions: the agent's tools. Each one runs a Forge function.
+  # ---------------------------------------------------------------------------
+  action:
+    - key: get-source
+      name: Get source content
+      function: get-source-fn
+      actionVerb: GET
+      description: >
+        Returns the title, link and plain text (including comments) of the
+        current Confluence page or Jira work item, or of the one given in
+        sourceKey. Use it before extracting decisions.
+      inputs:
+        sourceKey:
+          title: Source key
+          type: string
+          required: false
+          description: >
+            Optional. A Jira work item key such as ABC-123 or a numeric
+            Confluence page ID. Leave empty to use the page or work item the
+            user is currently viewing.
+    - key: save-decision
+      name: Save decision
+      function: save-decision-fn
+      actionVerb: CREATE
+      description: >
+        Saves one decision the user has confirmed, with its source link, to the
+        Decision Trail register. Call once per decision. Returns its reference.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short title of the decision, at most 12 words.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided, in one or two sentences.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Reasons stated in the source, or "Not stated in source".
+        alternatives:
+          title: Alternatives
+          type: string
+          required: false
+          description: Alternatives that were considered, if stated.
+        status:
+          title: Status
+          type: string
+          required: false
+          description: One of proposed, accepted or rejected. Default accepted.
+        ownerName:
+          title: Owner
+          type: string
+          required: false
+          description: Name of the person who made or owns the decision, if stated.
+        decidedOn:
+          title: Decided on
+          type: string
+          required: false
+          description: Date of the decision as YYYY-MM-DD, if stated.
+        tags:
+          title: Tags
+          type: string
+          required: false
+          description: Comma-separated lowercase tags, for example "database,backend".
+        affectedIssueKeys:
+          title: Affected work items
+          type: string
+          required: false
+          description: Comma-separated Jira work item keys this decision affects.
+        sourceKey:
+          title: Source key
+          type: string
+          required: false
+          description: >
+            The sourceId returned by get-source (a Jira work item key such as
+            ABC-123 or a numeric Confluence page ID).
+    - key: search-decisions
+      name: Search decisions
+      function: search-decisions-fn
+      actionVerb: GET
+      description: >
+        Searches recorded decisions by keywords and returns the best matches
+        with reference, status, date, rationale and source link. Use it to
+        answer why something was decided or which decisions relate to a topic.
+      inputs:
+        query:
+          title: Query
+          type: string
+          required: true
+          description: Key terms to search for, for example "postgres database".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to narrow the search.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Maximum number of results, 1 to 10. Default 5.
+    - key: get-related-decisions
+      name: Get related decisions
+      function: related-decisions-fn
+      actionVerb: GET
+      description: >
+        For a Jira work item, returns the decisions already linked to it and
+        recorded decisions that possibly relate to it by keyword, plus the
+        work item's summary so you can judge relevance.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: >
+            Optional Jira work item key such as ABC-123. Leave empty to use the
+            work item the user is viewing.
+    - key: link-decision
+      name: Link decision to work item
+      function: link-decision-fn
+      actionVerb: UPDATE
+      description: >
+        Links one recorded decision (by its reference, such as D-3F9A2C) to a
+        Jira work item. Call only after the user agrees.
+      inputs:
+        ref:
+          title: Decision reference
+          type: string
+          required: true
+          description: The decision reference, for example D-3F9A2C.
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: >
+            Jira work item key such as ABC-123. Leave empty to use the work
+            item the user is viewing.
+        linkType:
+          title: Link type
+          type: string
+          required: false
+          description: affects (default), implements, or conflicts.
+
+  # ---------------------------------------------------------------------------
+  # UI entry points (UI Kit). Both open the agent with rovo.open().
+  # ---------------------------------------------------------------------------
+  confluence:contentBylineItem:
+    - key: decision-trail-byline
+      resource: byline-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: Decisions
+      tooltip: Capture and view the decisions on this page
+  jira:issuePanel:
+    - key: decision-trail-issue-panel
+      resource: panel-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: Decision Trail
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # ---------------------------------------------------------------------------
+  # Storage: Forge SQL, plus triggers that create/upgrade the tables.
+  # ---------------------------------------------------------------------------
+  sql:
+    - key: main
+      engine: mysql
+  trigger:
+    - key: schema-migration-trigger
+      function: run-migrations-fn
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  scheduledTrigger:
+    - key: schema-migration-schedule
+      function: run-migrations-fn
+      interval: hour
+
+  # Function keys must be 23 characters or fewer.
+  function:
+    - key: get-source-fn
+      handler: index.getSource
+    - key: save-decision-fn
+      handler: index.saveDecision
+    - key: search-decisions-fn
+      handler: index.searchDecisions
+    - key: related-decisions-fn
+      handler: index.getRelatedDecisions
+    - key: link-decision-fn
+      handler: index.linkDecision
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: run-migrations-fn
+      handler: index.runMigrations
+
+resources:
+  - key: byline-ui
+    path: src/frontend/byline.jsx
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+
+permissions:
+  scopes:
+    - read:page:confluence
+    - read:comment:confluence
+    - read:jira-work
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/3961dc73-a737-4d1f-9383-cb00e17ab910
+  # One installation shared by Jira and Confluence, so both see the same
+  # decisions database. Jira is required (installed first); Confluence is
+  # connected to that same installation afterwards.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
