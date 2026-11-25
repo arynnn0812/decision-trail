@@ -8,6 +8,7 @@ import { getSourceFromContext, getAccountId } from '../lib/context';
 import { canEditIssue } from '../lib/atlassian';
 import { clean, ISSUE_KEY_RE, LINK_TYPES, REF_RE } from '../lib/validate';
 import { findByRef, linkIssues } from '../db/decisions';
+import { filterVisibleDecisions } from '../lib/visibility';
 
 export async function linkDecision(payload, context) {
   const ref = clean(payload?.ref, 16)?.toUpperCase();
@@ -26,9 +27,11 @@ export async function linkDecision(payload, context) {
   const linkType = LINK_TYPES.includes(typeInput) ? typeInput : 'affects';
 
   try {
-    const decision = await findByRef(ref);
+    const found = await findByRef(ref);
+    // A decision from a source the user can't open is treated as not found.
+    const [decision] = found ? await filterVisibleDecisions([found]) : [];
     if (!decision) {
-      return { linked: false, error: `There is no recorded decision ${ref}.` };
+      return { linked: false, error: `There is no recorded decision ${ref} that you can access.` };
     }
     if (!(await canEditIssue(issueKey))) {
       return { linked: false, error: `You don't have permission to edit ${issueKey}, so I can't link it.` };

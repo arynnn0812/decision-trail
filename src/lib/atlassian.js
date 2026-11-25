@@ -143,19 +143,20 @@ export async function getSourceMeta(source) {
 /**
  * A work item's summary, labels, components and a short description, used to
  * find decisions that may relate to it.
+ * asApp: read as the app, for Jira event triggers where there is no user.
+ * The result is then only used to store drift flags, never shown directly.
  */
-export async function readIssueSummary(issueKey) {
-  const res = await api
-    .asUser()
-    .requestJira(
-      route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,components,project,status`,
-      { headers: { Accept: 'application/json' } }
-    );
+export async function readIssueSummary(issueKey, { asApp = false } = {}) {
+  const client = asApp ? api.asApp() : api.asUser();
+  const res = await client.requestJira(
+    route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,components,project,status`,
+    { headers: { Accept: 'application/json' } }
+  );
   if (!res.ok) throw new Error(`Jira returned ${res.status} for ${issueKey}`);
   const issue = await res.json();
   const f = issue.fields ?? {};
   const key = issue.key ?? issueKey;
-  const base = await getJiraBaseUrl();
+  const base = asApp ? null : await getJiraBaseUrl();
   return {
     key,
     summary: f.summary ?? '',

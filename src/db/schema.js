@@ -70,6 +70,18 @@ const MIGRATIONS = [
       KEY idx_flags_issue_status (issue_key, status)
     )`,
   ],
+  [
+    'v004_create_decision_events',
+    `CREATE TABLE IF NOT EXISTS decision_events (
+      id VARCHAR(36) NOT NULL PRIMARY KEY,
+      decision_id VARCHAR(36) NOT NULL,
+      event VARCHAR(32) NOT NULL,
+      detail VARCHAR(512),
+      actor_account_id VARCHAR(128),
+      created_at DATETIME NOT NULL,
+      KEY idx_events_decision (decision_id, created_at)
+    )`,
+  ],
 ];
 
 // Register every migration once, in order. The app keeps this as its single

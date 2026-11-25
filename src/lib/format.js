@@ -18,7 +18,8 @@ export function toAgentResult(row) {
       title: row.source_title,
       url: row.source_url,
     },
-    supersededBy: row.superseded_by,
+    // The ref of the decision that replaced this one, e.g. D-3F9A2C.
+    supersededBy: row.superseded_by_ref ?? null,
     ...(row.link_type ? { linkType: row.link_type } : {}),
   };
 }

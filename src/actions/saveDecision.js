@@ -10,8 +10,11 @@ import {
   clean, normaliseTags, parseIssueKeys,
   DATE_RE, ISSUE_KEY_RE, PAGE_ID_RE, SAVE_STATUSES,
 } from '../lib/validate';
-import { fingerprint, findByFingerprint, insertDecision, linkIssues } from '../db/decisions';
+import {
+  fingerprint, findByFingerprint, getDecisionsForSource, insertDecision, linkIssues,
+} from '../db/decisions';
 import { canSeeIssue, getSourceMeta } from '../lib/atlassian';
+import { isLikelyDuplicate } from '../lib/similarity';
 
 /** "ABC-123" -> Jira source, "98765" -> Confluence page, anything else -> null. */
 function sourceFromKey(value) {
@@ -20,6 +23,22 @@ function sourceFromKey(value) {
   if (ISSUE_KEY_RE.test(key.toUpperCase())) return { type: 'jira', id: key.toUpperCase(), url: null };
   if (PAGE_ID_RE.test(key)) return { type: 'confluence', id: key, url: null };
   return null;
+}
+
+/**
+ * A decision from the same page or work item that says the same thing in
+ * other words, or null. Current decisions are preferred; a match that was
+ * already replaced points to the decision that replaced it.
+ */
+async function findSimilar(candidate, source) {
+  const rows = await getDecisionsForSource(source.type, source.id);
+  const matches = rows.filter((row) => isLikelyDuplicate(candidate, row));
+  if (!matches.length) return null;
+  const current = matches.find((row) => row.status !== 'superseded' && row.status !== 'rejected');
+  if (current) return current;
+  const replaced = matches.find((row) => row.superseded_by_ref);
+  if (replaced) return { ref: replaced.superseded_by_ref, title: replaced.title };
+  return matches[0];
 }
 
 export async function saveDecision(payload, context) {
@@ -48,11 +67,26 @@ export async function saveDecision(payload, context) {
     const fp = fingerprint(title, source.type, source.id);
     const existing = await findByFingerprint(fp);
     if (existing) {
+      // If that record was replaced, point to the decision that replaced it.
+      const current = existing.superseded_by_ref;
       return {
         saved: false,
         duplicate: true,
-        ref: existing.ref,
-        message: `This decision is already recorded as ${existing.ref}.`,
+        ref: current ?? existing.ref,
+        message: current
+          ? `This was recorded as ${existing.ref}, which has been replaced by ${current}. Nothing was saved.`
+          : `This decision is already recorded as ${existing.ref}. Nothing was saved.`,
+      };
+    }
+
+    // Same decision in different words? Compare with what this source already holds.
+    const similar = await findSimilar({ title, decision }, source);
+    if (similar) {
+      return {
+        saved: false,
+        duplicate: true,
+        ref: similar.ref,
+        message: `This looks like ${similar.ref} ("${similar.title}"), already recorded from this source. Nothing was saved.`,
       };
     }
 

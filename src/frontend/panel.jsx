@@ -1,22 +1,62 @@
 /**
- * Jira issue panel ("Decision Trail" on a work item).
- * Shows decisions linked to or captured from this work item, lets people link
- * or unlink decisions, and opens the agent.
+ * "Decision Trail" in the right-hand sidebar of every Jira work item.
+ * Shows drift warnings (this work item may go against a decision), the
+ * decisions linked to or captured from it, lets people link or unlink
+ * decisions, and opens the agent.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Button, ButtonGroup, Inline, Label, SectionMessage, Select, Spinner, Stack, Text,
+  Button, Inline, Label, SectionMessage, Select, Spinner, Stack, Strong, Text,
+  useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { DecisionRow, openAgent } from './shared';
 
+/** One line explaining why a drift flag was raised. */
+function driftReason(flag) {
+  if (flag.kind === 'conflict') {
+    return `This work item mentions ${flag.rejected.join(', ')}, which this decision chose against.`;
+  }
+  return `It shares these topics with the decision: ${flag.topic.join(', ')}.`;
+}
+
+const DriftWarning = ({ flag, issueKey, busy, onLink, onDismiss, onReview }) => (
+  <SectionMessage
+    appearance={flag.kind === 'conflict' ? 'warning' : 'information'}
+    title={flag.kind === 'conflict' ? `May go against ${flag.ref}` : `May relate to ${flag.ref}`}
+  >
+    <Stack space="space.100">
+      <Text>
+        <Strong>{flag.ref}</Strong> {flag.title}
+      </Text>
+      <Text>{driftReason(flag)}</Text>
+      <Inline space="space.100" rowSpace="space.100" shouldWrap>
+        <Button spacing="compact" appearance="primary" isDisabled={busy} onClick={() => onReview(flag)}>
+          Review with Decision Trail
+        </Button>
+        <Button spacing="compact" isDisabled={busy} onClick={() => onLink(flag)}>
+          {flag.kind === 'conflict' ? 'Link as conflict' : 'Link'}
+        </Button>
+        <Button spacing="compact" appearance="subtle" isDisabled={busy} onClick={() => onDismiss(flag)}>
+          Dismiss
+        </Button>
+      </Inline>
+    </Stack>
+  </SectionMessage>
+);
+
 const App = () => {
+  const context = useProductContext();
+  const issueKey = context?.extension?.issue?.key ?? 'this work item';
   const [decisions, setDecisions] = useState([]);
   const [options, setOptions] = useState([]);
+  const [drift, setDrift] = useState([]);
+  const [hiddenCount, setHiddenCount] = useState(0);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -25,6 +65,8 @@ const App = () => {
       const result = await invoke('getIssueDecisions');
       setDecisions(result?.decisions ?? []);
       setOptions(result?.options ?? []);
+      setDrift(result?.drift ?? []);
+      setHiddenCount(result?.hiddenCount ?? 0);
     } catch (e) {
       setError(`Couldn't load decisions: ${e.message}`);
     } finally {
@@ -45,13 +87,15 @@ const App = () => {
     }
   };
 
-  // Runs a link/unlink call, then reloads the list.
-  const change = async (name, ref) => {
+  // Runs a backend change, then reloads the panel.
+  const change = async (name, payload, doneMessage) => {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
-      const result = await invoke(name, { ref });
+      const result = await invoke(name, payload);
       if (!result?.ok) setError(result?.error ?? 'That did not work. Please try again.');
+      else if (doneMessage) setNotice(typeof doneMessage === 'function' ? doneMessage(result) : doneMessage);
       setSelected(null);
       await load();
     } catch (e) {
@@ -61,8 +105,34 @@ const App = () => {
     }
   };
 
+  const checkDrift = () =>
+    change('checkDrift', {}, (result) =>
+      result.count
+        ? `Found ${result.count} possible drift${result.count === 1 ? '' : 's'}.`
+        : 'No drift found against accepted decisions.'
+    );
+
   return (
     <Stack space="space.150">
+      {!loading &&
+        drift.map((flag) => (
+          <DriftWarning
+            key={flag.ref}
+            flag={flag}
+            issueKey={issueKey}
+            busy={busy}
+            onReview={(f) =>
+              ask(
+                `Does ${issueKey} go against decision ${f.ref}? Check the work item and the decision, then tell me.`
+              )
+            }
+            onLink={(f) =>
+              change('linkDrift', { ref: f.ref, linkType: f.kind === 'conflict' ? 'conflicts' : 'affects' }, `Linked ${f.ref}.`)
+            }
+            onDismiss={(f) => change('dismissDrift', { ref: f.ref }, `Dismissed the warning for ${f.ref}.`)}
+          />
+        ))}
+
       {loading ? (
         <Spinner label="Loading decisions" />
       ) : (
@@ -78,26 +148,31 @@ const App = () => {
             key={d.id}
             decision={d}
             busy={busy}
-            onUnlink={d.linkType && d.linkType !== 'source' ? () => change('unlinkDecision', d.ref) : undefined}
+            onUnlink={d.linkType && d.linkType !== 'source' ? () => change('unlinkDecision', { ref: d.ref }) : undefined}
           />
         ))}
+      {!loading && hiddenCount > 0 ? (
+        <Text>
+          {`${hiddenCount} more linked decision${hiddenCount === 1 ? ' comes' : 's come'} from pages or work items you can't open.`}
+        </Text>
+      ) : null}
 
       {!loading && options.length > 0 ? (
         <Stack space="space.050">
           <Label labelFor="decision-picker">Link a recorded decision</Label>
-          <Inline space="space.100" alignBlock="center">
-            <Select
-              inputId="decision-picker"
-              placeholder="Choose a decision"
-              options={options}
-              value={selected}
-              onChange={(option) => setSelected(option)}
-              isClearable
-              isDisabled={busy}
-            />
+          <Select
+            inputId="decision-picker"
+            placeholder="Choose a decision"
+            options={options}
+            value={selected}
+            onChange={(option) => setSelected(option)}
+            isClearable
+            isDisabled={busy}
+          />
+          <Inline>
             <Button
               isDisabled={!selected || busy}
-              onClick={() => selected && change('linkDecision', selected.value)}
+              onClick={() => selected && change('linkDecision', { ref: selected.value })}
             >
               Link
             </Button>
@@ -105,15 +180,23 @@ const App = () => {
         </Stack>
       ) : null}
 
-      <ButtonGroup>
+      <Inline space="space.100" rowSpace="space.100" shouldWrap>
         <Button appearance="primary" onClick={() => ask('Which recorded decisions affect this work item?')}>
           Ask Decision Trail
         </Button>
         <Button onClick={() => ask('Capture the decisions from this work item.')}>Capture decisions</Button>
+        <Button onClick={checkDrift} isDisabled={busy}>
+          Check for drift
+        </Button>
         <Button appearance="subtle" onClick={load} isDisabled={busy}>
           Refresh
         </Button>
-      </ButtonGroup>
+      </Inline>
+      {notice ? (
+        <SectionMessage appearance="success">
+          <Text>{notice}</Text>
+        </SectionMessage>
+      ) : null}
       {error ? (
         <SectionMessage appearance="error">
           <Text>{error}</Text>

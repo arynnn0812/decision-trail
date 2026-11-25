@@ -1,5 +1,6 @@
 /**
- * Pieces shared by the Confluence byline and the Jira issue panel.
+ * Pieces shared by the Confluence byline, the Jira issue panel and the
+ * Decision Register page.
  */
 import React from 'react';
 import { Button, Inline, Link, Lozenge, Stack, Strong, Text } from '@forge/react';
@@ -8,14 +9,14 @@ import { rovo } from '@forge/bridge';
 // Must match the rovo:agent key and name in manifest.yml.
 const AGENT = { type: 'forge', agentKey: 'decision-trail-agent', agentName: 'Decision Trail' };
 
-const STATUS_APPEARANCE = {
+export const STATUS_APPEARANCE = {
   accepted: 'success',
   proposed: 'inprogress',
   rejected: 'removed',
   superseded: 'default',
 };
 
-const LINK_LABEL = {
+export const LINK_LABEL = {
   source: 'captured here',
   affects: 'affects',
   implements: 'implements',
@@ -31,24 +32,33 @@ export async function openAgent(prompt) {
   await rovo.open({ ...AGENT, prompt });
 }
 
+/** Status label that never gets cut off. */
+export const StatusLozenge = ({ status }) => (
+  <Lozenge appearance={STATUS_APPEARANCE[status] ?? 'default'} maxWidth={120}>
+    {status}
+  </Lozenge>
+);
+
 /**
- * One decision as a compact row: status, reference, title, then details.
+ * One decision as a compact block: status and reference on the first line,
+ * the title on its own line (so narrow panels never squeeze the status),
+ * then details.
  * - showSource: show the link to where it was captured (hidden on that page itself)
  * - onUnlink: when given, shows an Unlink button
  */
 export const DecisionRow = ({ decision, showSource = true, onUnlink, busy = false }) => {
   const details = [];
   if (decision.linkType && decision.linkType !== 'source') details.push(LINK_LABEL[decision.linkType]);
+  if (decision.supersededBy) details.push(`replaced by ${decision.supersededBy}`);
   if (decision.decidedOn) details.push(`decided ${decision.decidedOn}`);
+  const hasSource = showSource && decision.sourceUrl;
 
   return (
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center" spread="space-between">
         <Inline space="space.100" alignBlock="center">
-          <Lozenge appearance={STATUS_APPEARANCE[decision.status] ?? 'default'}>{decision.status}</Lozenge>
-          <Text>
-            <Strong>{decision.ref}</Strong> {decision.title}
-          </Text>
+          <StatusLozenge status={decision.status} />
+          <Strong>{decision.ref}</Strong>
         </Inline>
         {onUnlink ? (
           <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onUnlink(decision)}>
@@ -56,14 +66,15 @@ export const DecisionRow = ({ decision, showSource = true, onUnlink, busy = fals
           </Button>
         ) : null}
       </Inline>
-      {(showSource && decision.sourceUrl) || details.length ? (
+      <Text>{decision.title}</Text>
+      {hasSource || details.length ? (
         <Text>
-          {showSource && decision.sourceUrl ? (
+          {hasSource ? (
             <Link href={decision.sourceUrl} openNewTab>
               {decision.sourceTitle ?? 'Source'}
             </Link>
           ) : null}
-          {showSource && decision.sourceUrl && details.length ? ' · ' : ''}
+          {hasSource && details.length ? ' · ' : ''}
           {details.join(' · ')}
         </Text>
       ) : null}

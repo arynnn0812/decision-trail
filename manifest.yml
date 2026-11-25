@@ -66,14 +66,36 @@ modules:
            decision, implements if it carries the decision out, otherwise
            affects.
 
+        ## Drift: does a work item go against a decision?
+        When the user asks whether a work item goes against, contradicts or
+        breaks a decision, or asks you to review a drift warning:
+        1. Call get-related-decisions (pass issueKey only for a work item other
+           than the one being viewed).
+        2. Look at driftFlags first. A flag is an automatic keyword match, not
+           a verdict. kind conflict means the work item mentions an option the
+           decision chose against (rejectedOptionsMentioned); kind related
+           means it shares topics with the decision.
+        3. Compare the work item's summary and description with the decision
+           and its rationale. Give a clear verdict for each flag: "goes
+           against", "carries it out", "related but fine" or "not related",
+           and quote the words from the work item that support it. Never
+           claim a conflict you cannot point to in the text.
+        4. If it goes against the decision, say what the team would need to
+           do: change the work item, or revisit the decision with the owner.
+           Offer to link it with linkType conflicts.
+
         ## Rules
         - Never invent decisions, rationale, owners, dates or links.
         - Write people's names as plain text, never as links or mentions.
+        - Start every decision you list with its ref and title in bold, for
+          example "D-3F9A2C · Use PostgreSQL for payments". Put the source
+          link at the end of that item, once, never in place of the title.
         - Keep answers short and easy to scan.
       conversationStarters:
         - Capture the decisions from this page
         - Why did we make this choice?
         - Which decisions affect this work item?
+        - Does this work item go against any decision?
       actions:
         - get-source
         - save-decision
@@ -239,14 +261,36 @@ modules:
         function: ui-resolver
       title: Decisions
       tooltip: Capture and view the decisions on this page
-  jira:issuePanel:
-    - key: decision-trail-issue-panel
+  # Right-hand sidebar of every work item. The header shows "May conflict"
+  # when drift is found, without the panel having to be opened.
+  jira:issueContext:
+    - key: decision-trail-context
       resource: panel-ui
       render: native
       resolver:
         function: ui-resolver
       title: Decision Trail
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      # Kept short: the header also shows the status ("May conflict").
+      label: View
+      dynamicProperties:
+        function: context-status-fn
+
+  # Decision Register: one full page listing every decision, in both products.
+  jira:globalPage:
+    - key: decision-register-jira
+      resource: register-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: Decision Trail
+  confluence:globalPage:
+    - key: decision-register-conf
+      resource: register-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: Decision Trail
+      route: decision-trail
 
   # ---------------------------------------------------------------------------
   # Storage: Forge SQL, plus triggers that create/upgrade the tables.
@@ -260,6 +304,12 @@ modules:
       events:
         - avi:forge:installed:app
         - avi:forge:upgraded:app
+    # Drift detection: check work items against accepted decisions.
+    - key: drift-trigger
+      function: drift-check-fn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
   scheduledTrigger:
     - key: schema-migration-schedule
       function: run-migrations-fn
@@ -281,12 +331,18 @@ modules:
       handler: index.uiResolver
     - key: run-migrations-fn
       handler: index.runMigrations
+    - key: drift-check-fn
+      handler: index.onIssueEvent
+    - key: context-status-fn
+      handler: index.issueContextStatus
 
 resources:
   - key: byline-ui
     path: src/frontend/byline.jsx
   - key: panel-ui
     path: src/frontend/panel.jsx
+  - key: register-ui
+    path: src/frontend/register.jsx
 
 permissions:
   scopes:

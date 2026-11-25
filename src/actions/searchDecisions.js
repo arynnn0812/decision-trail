@@ -1,10 +1,12 @@
 /**
  * Rovo action: search-decisions (GET).
- * Finds recorded decisions for "why did we..." questions.
+ * Finds recorded decisions for "why did we..." questions. Only decisions
+ * whose source page or work item the user can open are returned.
  */
 import { searchDecisions as runSearch } from '../db/decisions';
 import { clean, extractTerms, PROJECT_KEY_RE } from '../lib/validate';
 import { toAgentResult } from '../lib/format';
+import { filterVisibleDecisions } from '../lib/visibility';
 
 export async function searchDecisions(payload) {
   const query = clean(payload?.query, 300) ?? '';
@@ -15,7 +17,9 @@ export async function searchDecisions(payload) {
   const terms = extractTerms(query);
 
   try {
-    const rows = await runSearch({ terms, projectKey, limit });
+    // Search wider, then keep only decisions whose source the user can open.
+    const candidates = await runSearch({ terms, projectKey, limit: 50 });
+    const rows = (await filterVisibleDecisions(candidates)).slice(0, limit);
     return {
       query,
       terms,
