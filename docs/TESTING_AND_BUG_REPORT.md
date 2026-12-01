@@ -1,0 +1,96 @@
+# Decision Trail: Testing and Bug Report
+
+**Test run:** 1 Dec 2026, 00:30–01:20 IST
+**Code under test:** commit `3966447` (deployed to the development environment, unchanged since 25 Nov)
+**Site:** `one-atlas-jjmc.atlassian.net`, tested as the app owner (Aryan's account) in the Claude desktop built-in browser at 800 px and 1440 px wide.
+
+**Results:**
+- **PASS** = executed today and behaved as expected.
+- **FAIL** = executed and wrong.
+- **NOT RUN** = no test today.
+
+Earlier live results are listed separately with their dates. Nothing below is reported as passed unless it was actually run.
+
+---
+
+## 1. Build and static checks (1 Dec)
+
+| ID | Check | Result |
+|---|---|---|
+| S1 | `esbuild` bundles `src/index.js`, `register.jsx`, `panel.jsx`, `byline.jsx` | PASS (no errors or warnings) |
+| S2 | Manifest parses; 9 functions; all keys ≤ 23 characters; every handler exported from `src/index.js`; no dangling function references | PASS |
+| S3 | Rovo actions within limits (save-decision has 10 inputs, the maximum) | PASS |
+| S4 | Repo state: clean, in sync with `origin/main`; working copy identical to the Mac (SHA-1 of all 35 tracked files) | PASS |
+| S5 | `forge lint` | NOT RUN (needs Aryan's terminal and Forge login) |
+
+## 2. Mock test suites (1 Dec, local harness with fake Forge SQL and APIs)
+
+| Suite | What it covers | Result |
+|---|---|---|
+| test.mjs | Reworded duplicate is rejected with the existing ref; a different decision saves; register search; detail (links, events, candidates); "can't replace itself"; invalid status | PASS, after fixture update |
+| test2.mjs | Status-only edits are ignored; a new work item is flagged (*kubernetes* vs D-6D7CF1) and read as the app; sidebar and agent see the flag; dismiss keeps it dismissed after an edit; `checkDrift` resolver | PASS, after fixture update |
+| test3.mjs | Sidebar header: "May conflict" / "1 related" / badge "1" / nothing / bad key | PASS, after fixture update |
+| test4.mjs | Permissions: hidden pages and work items are filtered from the register, detail, search, related, link, status change and supersede; fails closed when the access check errors | PASS |
+
+**Why fixtures needed updating:** tests 1–3 were written before the permission filter. Their sample decisions had no source page, so the filter (correctly) hid them. My scratch fake-Jira module had also been changed for test 4, which made it always return the same work item. After giving the samples a visible source and restoring the fake work item text, all four suites pass. **This is a harness problem, not a product regression.** It is also the reason to move the tests into the repo (task H8).
+
+## 3. Live tests (1 Dec)
+
+| ID | Test | Expected | Result |
+|---|---|---|---|
+| L1 | Open the Jira register (after the DNS fix) | Loads; "2 accepted · 0 proposed · 1 superseded · 0 rejected" | **PASS** |
+| L2 | Open the Confluence register | Same counts and rows as Jira | **PASS** |
+| L3 | Filter "All decisions" | 3 rows: D-49CE2A superseded, D-6D7CF1 and D-C56494 accepted | **PASS** |
+| L4 | Open D-49CE2A | "Replaced by D-6D7CF1"; history "2026-11-24 11:39 UTC · Marked as duplicate of D-6D7CF1" | **PASS** |
+| L5 | Open D-C56494 | Work item MOBL-58 *conflicts*; possible conflict MOBL-61 *mentions mongodb* | **PASS** (history empty, see B6) |
+| L6 | Open D-6D7CF1 | MOBL-60 *conflicts*; possible conflict MOBL-62 *mentions kubernetes*; Replaces D-49CE2A; history shows the link and a dismissal | **PASS** |
+| L7 | MOBL-58 sidebar | Header badge "1"; "1 decision linked: accepted D-C56494" | **PASS** |
+| L8 | Confluence byline on "Payments service: architecture notes" | 3 decisions with statuses; D-49CE2A "replaced by D-6D7CF1" | **PASS** |
+| L9 | Agent: "Which recorded decisions relate to this page?" | Lists D-C56494 and D-6D7CF1, ref and title in bold, source link at the end | **PASS** |
+| L10 | Agent: "Capture the decisions from this page." on an already-captured page | Recognises both as recorded, saves nothing, skips the open question | **PASS**, with wording bug B3 |
+| L11 | Automation evidence (Jira REST, read-only) | MOBL-62 has the conflict comment; MOBL-63 has none; no new MOBL items since 25 Nov | **PASS** (evidence of the 25 Nov run; the flow did not run again today) |
+| L12 | Browser console on the register | No errors from the app | **Inconclusive.** Errors seen were Jira's own (404s, analytics blocked by the browser) plus one "Handshake timeout" from before the DNS fix. Re-check in a fresh session. |
+
+## 4. Earlier live results (code unchanged since)
+
+| Date | Result |
+|---|---|
+| 24–25 Nov | Batch B tests 1–4 |
+| 25 Nov | Test 5 duplicate capture ("Both decisions were already recorded: D-C56494 … D-6D7CF1") |
+| 24–25 Nov | Automatic conflict flag on create; agent review verdict; Drift column; header status; *Check for drift*; link and dismiss, with no reopen after dismiss |
+| 25 Nov | Automation: MOBL-62 commented, MOBL-63 not; audit log success |
+| 25 Nov | "Why did we choose…" via search without page context |
+| 25 Nov | Permission build, owner positive path only |
+
+## 5. Not tested yet
+
+| ID | Test | Needed for | Planned |
+|---|---|---|---|
+| T12 | Reworded duplicate via the agent, live | Duplicate detection | H7 |
+| T15 | Register search, live | Search | H7 |
+| T17 | Status buttons and supersede in the detail, live | Lifecycle | H7, on a throw-away decision |
+| T22 | Conflict check when a work item's text is edited | Conflict detection | H7 |
+| M3 | Restricted second user sees only what they may see | Security | H7 |
+| C1–C3 | Production deploy, install link, fresh empty site | Submission | Week 1–2 |
+| – | Site with Rovo turned off (buttons show "Rovo is not turned on…") | Robustness | C3 |
+| – | Larger data (hundreds of decisions) | Performance | Optional |
+
+---
+
+## 6. Bugs and issues found
+
+| ID | Severity | Description | Where | Status / fix |
+|---|---|---|---|---|
+| B1 | High (environment) | JioFiber DNS refused `*.cdn.prod.atlassian-dev.net`, so every Forge screen hung on "loading" in both browsers. Diagnosed with `nslookup`: the router's DNS answered REFUSED; Cloudflare (1.1.1.1) answered correctly. | Aryan's network | **Fixed 1 Dec:** Mac Wi-Fi DNS set to 1.1.1.1 / 1.0.0.1 (+ IPv6). Undo with `sudo networksetup -setdnsservers Wi-Fi empty`. Add to README troubleshooting. |
+| B2 | Medium (process) | Mock test fixtures drifted out of date; tests live outside the repo | `/tmp/bt` | Fixtures updated 1 Dec; move into the repo (H8) |
+| B3 | Low | On an already-captured page, the agent asks "Would you like me to save them again?" | Agent prompt | Prompt rule (H6) |
+| B4 | Medium | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
+| B5 | Low | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
+| B6 | Low (data) | No history for records created before migration v004 (24 Nov), e.g. D-C56494 | data | Fresh demo data (C5) |
+| B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths (M3) |
+| B8 | Low | Mixed terms: "Drift" vs "conflict" vs "goes against" | all screens | H5 |
+| B9 | High (judging) | Empty register and sidebar give no guidance on a fresh install | register, sidebar, byline | C4 |
+| B10 | Low | Leftover open conflict flags (MOBL-61 → D-C56494, MOBL-62 → D-6D7CF1) and MOBL-61's old empty-verdict comment | site data | Review before the demo; deleting the comment needs Aryan's OK |
+| – | High (security) | H1: status changes need only view access | resolvers | H1 |
+
+**Observation, not confirmed as a bug:** in the 800 px window, clicking *Capture decisions* in the byline did not visibly open Rovo. At 1440 px, Rovo opened, but with the *Ask Decision Trail* prompt, so my click may have hit the neighbouring button. Re-check while preparing the demo.
