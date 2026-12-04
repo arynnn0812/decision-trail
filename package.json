@@ -5,6 +5,9 @@
   "main": "index.js",
   "private": true,
   "license": "MIT",
+  "scripts": {
+    "test": "node --import ./tests/helpers/register.mjs --test \"tests/*.test.mjs\""
+  },
   "dependencies": {
     "@forge/api": "^8.5.1",
     "@forge/bridge": "^7.4.0",

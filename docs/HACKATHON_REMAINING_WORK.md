@@ -1,6 +1,6 @@
 # Decision Trail: Remaining Work Before Submission
 
-**Updated:** 1 Dec 2026
+**Updated:** 4 Dec 2026
 **Deadline (verified):** 22 Dec 2026, 12:00 PM PT = **23 Dec 2026, 1:30 AM IST**. This was confirmed on the Devpost page on 30 Nov and in Atlassian's official community announcement.
 **Our target submission:** **20 Dec 2026**, which leaves two days of buffer.
 **Time left on 1 Dec:** 22 days to the deadline; 19 days to the target.
@@ -25,7 +25,7 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 | C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | Not started | Critical | 1 h | Medium: first production deploy |
 | C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | Not started | Critical | 1.5 h | Medium |
 | C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | Not started | Critical | 1.5 h | Medium |
-| C4 | First-run empty states and a one-line value statement (register, sidebar, byline) | Not started | Critical | 1.5 h | Low |
+| C4 | First-run empty states and a one-line value statement (register, sidebar, byline) | **Done 4 Dec** (v2.9.0): register, sidebar and byline checked live; the empty-register view itself is checked on the fresh site (C3) | Critical | 1.5 h | Low |
 | C5 | Demo data: a new Confluence page captured live; prepared conflicting and non-conflicting work items; tidy the leftovers (open flags on MOBL-61 and MOBL-62; the old MOBL-61 comment, which needs your OK to delete) | Not started | Critical | 3 h | Low–Medium |
 | C6 | Demo video under 5 minutes, public on YouTube | Not started | Critical | 6 h | Medium: Rovo timing between takes |
 | C7 | Devpost form: story, category (Apps for Software Teams), Best Agents bonus (`rovo:agent`), technology explanation, install link, video | Not started | Critical | 2 h | Low |
@@ -34,15 +34,15 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 | H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | Not started | High | 4 h | Medium |
 | H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | Not started | High | 1.5 h | Low |
 | H4 | Summary tiles from real counts: current decisions, open conflicts, linked work items, superseded | Not started | High | 1.5 h | Low |
-| H5 | Plain wording: "Drift" → "Possible conflicts" in all screens (internal names unchanged) | Not started | High | 0.5 h | Low |
-| H6 | Agent prompt: never offer to "save again" a decision that is already recorded (bug B3) | Not started | High | 0.25 h | Low |
+| H5 | Plain wording: "Drift" → "Possible conflicts" in all screens (internal names unchanged) | **Done 4 Dec** (v2.9.0): "Flagged work" / "to review" / "Check against decisions"; the count includes related items, so not "Possible conflicts" | High | 0.5 h | Low |
+| H6 | Agent prompt: never offer to "save again" a decision that is already recorded (bug B3) | **Done 4 Dec** (v2.10.0): get-source returns `alreadyRecorded`; verified live in a new Rovo chat | High | 0.25 h | Low |
 | H7 | Live checks still open: T12 reworded duplicate, T15 register search, T17 status buttons, T22 conflict check on edit; restricted second user (M3) | Not started | High | 2.5 h | Medium: needs a second account |
-| H8 | Put the mock tests in the repo (`tests/`, `npm test` with `node:test`) | Harness exists outside the repo; passes 1 Dec after fixture updates | High | 2 h | Low |
+| H8 | Put the mock tests in the repo (`tests/`, `npm test` with `node:test`) | **Done 4 Dec:** 25 tests in `tests/`, `npm test` passes on the Mac; checked that injected bugs make them fail | High | 2 h | Low |
 | M1 | Detail pop-up polish: clickable "Replaced by" and "Replaces"; actions grouped at the bottom; confirm before un-superseding (bug B4) | Not started | Medium | 2 h | Low |
 | M2 | **Recent activity** list (last 15 real events) on the register | Not started | Medium | 2 h | Low–Medium |
-| M3 | Table column widths (refs don't wrap); drop the duplicate heading in Jira | Not started | Medium | 0.5 h | Low |
+| M3 | Table column widths (refs don't wrap); drop the duplicate heading in Jira; Enter in the Search box runs the search (B11) | Not started | Medium | 0.5 h | Low |
 | M4 | Export the Automation flow to `docs/automation/` and document it as an optional recipe (it is not part of the install) | Not started | Medium | 0.5 h | Low |
-| M5 | Quick fixes: remove the debug log (L1); fail closed in `canEditIssue` (M2); conflict counts only for accepted decisions (L5) | Not started | Medium | 1 h | Low |
+| M5 | Quick fixes: remove the debug log (L1); fail closed in `canEditIssue` (M2); conflict counts only for accepted decisions (L5) | Debug log (L1) removed 4 Dec; M2 and L5 still open | Medium | 1 h | Low |
 | M6 | Manual "Record a decision" form in the register (fallback when Rovo is off) | Not started | Medium | 3.5 h | Medium |
 | O1 | Link straight to one decision (URL opens its detail) | Not started | Optional | 2 h | Medium |
 | O2 | Scale work: parallel access checks (M4), limit the trigger to projects with decisions (M5), ref retry (L4), event de-duplication (L6) | Not started | Optional | 3 h | Low |

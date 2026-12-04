@@ -9,6 +9,20 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { DecisionRow, openAgent } from './shared';
 
+/** "2 current decisions and 1 superseded", from the statuses of the listed decisions. */
+function pageSummary(decisions) {
+  const current = decisions.filter((d) => d.status === 'accepted' || d.status === 'proposed').length;
+  const superseded = decisions.filter((d) => d.status === 'superseded').length;
+  const rejected = decisions.filter((d) => d.status === 'rejected').length;
+  const parts = [];
+  if (current) parts.push(`${current} current decision${current === 1 ? '' : 's'}`);
+  if (superseded) parts.push(`${superseded} superseded`);
+  if (rejected) parts.push(`${rejected} rejected`);
+  if (!parts.length) parts.push(`${decisions.length} decision${decisions.length === 1 ? '' : 's'}`);
+  const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return `${text}, captured from this page:`;
+}
+
 const App = () => {
   const [decisions, setDecisions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,8 +63,8 @@ const App = () => {
         ) : (
           <Text>
             {decisions.length === 0
-              ? 'No decisions captured from this page yet.'
-              : `${decisions.length} decision${decisions.length === 1 ? '' : 's'} captured from this page:`}
+              ? 'No decisions captured from this page yet. Click Capture decisions and Decision Trail will find them for you. Nothing is saved until you confirm.'
+              : pageSummary(decisions)}
           </Text>
         )}
         {!loading && decisions.map((d) => <DecisionRow key={d.id} decision={d} showSource={false} />)}

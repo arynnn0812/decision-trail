@@ -38,6 +38,14 @@ modules:
         6. Report the reference returned for each saved decision (for example
            D-3F9A2C). Only say a decision was saved if save-decision returned
            saved: true. If it reports a duplicate, give the existing reference.
+        Already recorded: get-source returns alreadyRecorded, the decisions
+        already captured from this source (ref, title, status). Before step 4,
+        compare each decision you found with that list. If one matches, show it
+        as "Already recorded as D-XXXXXX" (with its status, and what replaced
+        it if it is superseded) and never offer to save it again. Offer to save
+        only the new ones. If every decision you found is already recorded, say
+        so with their references and stop: there is nothing to save. If
+        save-decision reports a duplicate, give the existing reference.
         If the source contains no decisions, say so plainly.
 
         ## Answering "why" questions
@@ -114,7 +122,8 @@ modules:
       description: >
         Returns the title, link and plain text (including comments) of the
         current Confluence page or Jira work item, or of the one given in
-        sourceKey. Use it before extracting decisions.
+        sourceKey, plus alreadyRecorded: the decisions already captured from
+        it. Use it before extracting decisions.
       inputs:
         sourceKey:
           title: Source key

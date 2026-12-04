@@ -1,6 +1,6 @@
 /**
  * "Decision Trail" in the right-hand sidebar of every Jira work item.
- * Shows drift warnings (this work item may go against a decision), the
+ * Shows warnings when this work item may go against (or relate to) a decision, the
  * decisions linked to or captured from it, lets people link or unlink
  * decisions, and opens the agent.
  */
@@ -108,8 +108,8 @@ const App = () => {
   const checkDrift = () =>
     change('checkDrift', {}, (result) =>
       result.count
-        ? `Found ${result.count} possible drift${result.count === 1 ? '' : 's'}.`
-        : 'No drift found against accepted decisions.'
+        ? `Found ${result.count} decision${result.count === 1 ? '' : 's'} to review. See the warning${result.count === 1 ? '' : 's'} above.`
+        : 'Nothing in this work item goes against an accepted decision.'
     );
 
   return (
@@ -137,9 +137,11 @@ const App = () => {
         <Spinner label="Loading decisions" />
       ) : (
         <Text>
-          {decisions.length === 0
-            ? 'No decisions linked to this work item yet.'
-            : `${decisions.length} decision${decisions.length === 1 ? '' : 's'} linked to this work item:`}
+          {decisions.length > 0
+            ? `${decisions.length} decision${decisions.length === 1 ? '' : 's'} linked to this work item:`
+            : drift.length > 0
+              ? 'No decisions linked to this work item yet.'
+              : "No decisions linked to this work item yet. Decision Trail checks new and edited work items against your team's accepted decisions, and warns you here if one may be at odds."}
         </Text>
       )}
       {!loading &&
@@ -186,7 +188,7 @@ const App = () => {
         </Button>
         <Button onClick={() => ask('Capture the decisions from this work item.')}>Capture decisions</Button>
         <Button onClick={checkDrift} isDisabled={busy}>
-          Check for drift
+          Check against decisions
         </Button>
         <Button appearance="subtle" onClick={load} isDisabled={busy}>
           Refresh

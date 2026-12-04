@@ -6,8 +6,8 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Button, ButtonGroup, DynamicTable, Heading, Inline, Label, Link, Lozenge, Modal, ModalBody, ModalFooter,
-  ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield,
+  Button, ButtonGroup, DynamicTable, EmptyState, Heading, Inline, Label, Link, Lozenge, Modal, ModalBody,
+  ModalFooter, ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { LINK_LABEL, StatusLozenge, openAgent } from './shared';
@@ -28,7 +28,7 @@ const EVENT_LABEL = {
   status: 'Status set to',
   superseded: 'Marked as',
   duplicate: 'Marked as',
-  'drift-dismissed': 'Drift warning dismissed on',
+  'drift-dismissed': 'Warning dismissed on',
 };
 
 /** "2026-11-24 10:15:00" or ISO -> "2026-11-24 10:15 UTC". */
@@ -45,7 +45,7 @@ const HEAD = {
     { key: 'decided', content: 'Decided', isSortable: true },
     { key: 'source', content: 'Source' },
     { key: 'links', content: 'Work items', isSortable: true },
-    { key: 'drift', content: 'Drift', isSortable: true },
+    { key: 'drift', content: 'Flagged work', isSortable: true },
     { key: 'open', content: '' },
   ],
 };
@@ -155,13 +155,13 @@ const DecisionDetail = ({ refValue, onClose, onChanged }) => {
 
             {detail.drift.length ? (
               <Stack space="space.050">
-                <Heading size="xsmall">Possible drift</Heading>
+                <Heading size="xsmall">Flagged work items</Heading>
                 {detail.drift.map((f) => (
                   <Text key={f.issueKey}>
                     {f.url ? <Link href={f.url} openNewTab>{f.issueKey}</Link> : f.issueKey}
                     {f.kind === 'conflict'
-                      ? ` · mentions ${f.rejected.join(', ')}, which this decision chose against`
-                      : ` · shares ${f.topic.join(', ')}`}
+                      ? ` · may go against it: mentions ${f.rejected.join(', ')}, which this decision chose against`
+                      : ` · may relate to it: shares ${f.topic.join(', ')}`}
                   </Text>
                 ))}
               </Stack>
@@ -318,7 +318,7 @@ const App = () => {
       {
         key: d.driftCount ?? 0,
         content: d.driftCount ? (
-          <Lozenge appearance="moved">{`${d.driftCount} open`}</Lozenge>
+          <Lozenge appearance="moved">{`${d.driftCount} to review`}</Lozenge>
         ) : (
           <Text>—</Text>
         ),
@@ -338,13 +338,59 @@ const App = () => {
     ? `${counts.accepted} accepted · ${counts.proposed} proposed · ${counts.superseded} superseded · ${counts.rejected} rejected`
     : '';
 
+  // No decisions this person can see at all (a fresh install, usually): show
+  // how to get started instead of an empty table.
+  const total = counts ? Object.values(counts).reduce((sum, n) => sum + (Number(n) || 0), 0) : null;
+  const isEmptySite = !loading && !error && total === 0;
+  const isFiltered = filter.value !== FILTERS[0].value || Boolean(appliedQuery);
+
+  const showAllCurrent = () => {
+    setFilter(FILTERS[0]);
+    setQuery('');
+    setAppliedQuery('');
+  };
+
+  const header = (
+    <Stack space="space.050">
+      <Heading size="large">Decision Register</Heading>
+      <Text>Keep track of what your team decided and why, and catch Jira work that goes against it.</Text>
+      {summary && !isEmptySite ? <Text>{summary}</Text> : null}
+    </Stack>
+  );
+
+  if (isEmptySite) {
+    return (
+      <Stack space="space.200">
+        {header}
+        <EmptyState
+          header="No decisions recorded yet"
+          description="Decision Trail finds the decisions your team made in Confluence pages, keeps them here with their reasons, and warns you when new Jira work goes against them."
+          headingLevel={2}
+          primaryAction={<Button onClick={load}>Refresh</Button>}
+        />
+        <SectionMessage appearance="information" title="Get started in two minutes">
+          <Stack space="space.100">
+            <Text>
+              1. Open a Confluence page where your team made decisions, such as design notes or meeting notes.
+            </Text>
+            <Text>
+              2. Click <Strong>Decisions</Strong> under the page title, then <Strong>Capture decisions</Strong>. The
+              Decision Trail agent lists what it found, with the sentence each decision came from. Nothing is saved
+              until you confirm.
+            </Text>
+            <Text>
+              3. Open any Jira work item. The <Strong>Decision Trail</Strong> section in its sidebar shows the
+              decisions it is linked to, and warns you when the work may go against one.
+            </Text>
+          </Stack>
+        </SectionMessage>
+      </Stack>
+    );
+  }
+
   return (
     <Stack space="space.200">
-      <Stack space="space.050">
-        <Heading size="large">Decision Register</Heading>
-        <Text>Every decision captured from Confluence pages and Jira work items, in one place.</Text>
-        {summary ? <Text>{summary}</Text> : null}
-      </Stack>
+      {header}
 
       {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
 
@@ -393,7 +439,12 @@ const App = () => {
         rows={rows}
         rowsPerPage={20}
         isLoading={loading}
-        emptyView={<Text>No decisions match this view.</Text>}
+        emptyView={
+          <Stack space="space.100" alignInline="center">
+            <Text>No decisions match this view.</Text>
+            {isFiltered ? <Button onClick={showAllCurrent}>Show all current decisions</Button> : null}
+          </Stack>
+        }
       />
 
       <ModalTransition>

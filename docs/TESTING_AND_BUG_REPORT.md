@@ -1,7 +1,7 @@
 # Decision Trail: Testing and Bug Report
 
 **Test run:** 1 Dec 2026, 00:30–01:20 IST
-**Code under test:** commit `3966447` (deployed to the development environment, unchanged since 25 Nov)
+**Code under test:** commit `3966447` on 1 Dec; development versions 2.9.0 and 2.10.0 on 4 Dec (section 3b)
 **Site:** `one-atlas-jjmc.atlassian.net`, tested as the app owner (Aryan's account) in the Claude desktop built-in browser at 800 px and 1440 px wide.
 
 **Results:**
@@ -21,7 +21,7 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | S2 | Manifest parses; 9 functions; all keys ≤ 23 characters; every handler exported from `src/index.js`; no dangling function references | PASS |
 | S3 | Rovo actions within limits (save-decision has 10 inputs, the maximum) | PASS |
 | S4 | Repo state: clean, in sync with `origin/main`; working copy identical to the Mac (SHA-1 of all 35 tracked files) | PASS |
-| S5 | `forge lint` | NOT RUN (needs Aryan's terminal and Forge login) |
+| S5 | `forge lint` | NOT RUN on 1 Dec. **PASS 4 Dec** ("No issues found", run by Aryan before deploying v2.9.0) |
 
 ## 2. Mock test suites (1 Dec, local harness with fake Forge SQL and APIs)
 
@@ -50,6 +50,23 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | L10 | Agent: "Capture the decisions from this page." on an already-captured page | Recognises both as recorded, saves nothing, skips the open question | **PASS**, with wording bug B3 |
 | L11 | Automation evidence (Jira REST, read-only) | MOBL-62 has the conflict comment; MOBL-63 has none; no new MOBL items since 25 Nov | **PASS** (evidence of the 25 Nov run; the flow did not run again today) |
 | L12 | Browser console on the register | No errors from the app | **Inconclusive.** Errors seen were Jira's own (404s, analytics blocked by the browser) plus one "Handshake timeout" from before the DNS fix. Re-check in a fresh session. |
+
+## 3b. Live tests on 4 Dec (development versions 2.9.0 and 2.10.0)
+
+| ID | Test | Result |
+|---|---|---|
+| L13 | Register header shows the new value statement; counts still "2 accepted · 0 proposed · 1 superseded · 0 rejected" | **PASS** |
+| L14 | "Flagged work" column with "1 to review" on D-6D7CF1 and D-C56494; refs on one line at 1280 px | **PASS** |
+| L15 | Search with no match shows "No decisions match this view." plus **Show all current decisions**; the button clears the search | **PASS** |
+| T15 | Register search "fargate" (current view) returns only D-6D7CF1 | **PASS** |
+| L16 | D-6D7CF1 detail: "Flagged work items", "MOBL-62 · may go against it: mentions kubernetes…", history "Warning dismissed on MOBL-59" | **PASS** |
+| L17 | Confluence byline: "2 current decisions and 1 superseded, captured from this page:" | **PASS** |
+| L18 | Byline **Capture decisions** opens Rovo with "Capture the decisions from this page." (settles the 1 Dec observation) | **PASS** |
+| L19 | MOBL-63 sidebar: new empty-state text; **Check against decisions** says "Nothing in this work item goes against an accepted decision." | **PASS** |
+| L20 | MOBL-58 sidebar still shows accepted D-C56494 (conflicts) | **PASS** |
+| L21 | Capture in a **new** Rovo chat on an already-captured page | **FAIL for B3.** The agent listed both decisions and asked "Should I save these decisions?" without noticing they're recorded (the 1 Dec prompt rule only helps when the agent already knows the refs). Fix built 4 Dec: get-source now returns `alreadyRecorded`, and the prompt tells the agent to mark matches and not offer to save them. Waiting for deploy + re-test. |
+| L22 | Same test after the fix (version 2.10.0), in a new Rovo chat | **PASS.** "…all the decisions mentioned have already been recorded", listing D-C56494 (Accepted), D-6D7CF1 (Accepted) and D-49CE2A (Superseded by D-6D7CF1); "There are no new decisions to save"; the Redis open question is not treated as a decision. |
+| – | Empty register on a site with no decisions (getting-started view) | NOT RUN here (this site has decisions); covered by the fresh-site test C3 |
 
 ## 4. Earlier live results (code unchanged since)
 
@@ -83,14 +100,15 @@ Earlier live results are listed separately with their dates. Nothing below is re
 |---|---|---|---|---|
 | B1 | High (environment) | JioFiber DNS refused `*.cdn.prod.atlassian-dev.net`, so every Forge screen hung on "loading" in both browsers. Diagnosed with `nslookup`: the router's DNS answered REFUSED; Cloudflare (1.1.1.1) answered correctly. | Aryan's network | **Fixed 1 Dec:** Mac Wi-Fi DNS set to 1.1.1.1 / 1.0.0.1 (+ IPv6). Undo with `sudo networksetup -setdnsservers Wi-Fi empty`. Add to README troubleshooting. |
 | B2 | Medium (process) | Mock test fixtures drifted out of date; tests live outside the repo | `/tmp/bt` | Fixtures updated 1 Dec; move into the repo (H8) |
-| B3 | Low | On an already-captured page, the agent asks "Would you like me to save them again?" | Agent prompt | Prompt rule (H6) |
+| B3 | Low | On an already-captured page, the agent offers to save the decisions again | Agent prompt, get-source | **Fixed 4 Dec** (v2.10.0): get-source returns `alreadyRecorded`, and the prompt uses it. Verified live in a new chat (L22). |
 | B4 | Medium | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
 | B5 | Low | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
 | B6 | Low (data) | No history for records created before migration v004 (24 Nov), e.g. D-C56494 | data | Fresh demo data (C5) |
 | B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths (M3) |
 | B8 | Low | Mixed terms: "Drift" vs "conflict" vs "goes against" | all screens | H5 |
 | B9 | High (judging) | Empty register and sidebar give no guidance on a fresh install | register, sidebar, byline | C4 |
+| B11 | Low | Pressing Enter in the register's Search box doesn't search; you must click **Search** | register | Small fix in the next UI batch |
 | B10 | Low | Leftover open conflict flags (MOBL-61 → D-C56494, MOBL-62 → D-6D7CF1) and MOBL-61's old empty-verdict comment | site data | Review before the demo; deleting the comment needs Aryan's OK |
 | – | High (security) | H1: status changes need only view access | resolvers | H1 |
 
-**Observation, not confirmed as a bug:** in the 800 px window, clicking *Capture decisions* in the byline did not visibly open Rovo. At 1440 px, Rovo opened, but with the *Ask Decision Trail* prompt, so my click may have hit the neighbouring button. Re-check while preparing the demo.
+**Observation from 1 Dec, resolved 4 Dec:** *Capture decisions* in the byline seemed not to open Rovo in an 800 px window. On 4 Dec at 1280 px it opened Rovo with the correct capture prompt (L18).
