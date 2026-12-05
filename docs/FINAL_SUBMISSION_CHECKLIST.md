@@ -14,10 +14,12 @@ Tick each box only after checking it yourself.
 ## A. The app (what judges install)
 
 - [ ] Final code committed and pushed (`git status` clean, `origin/main` up to date)
-- [ ] `forge lint` shows no errors
-- [ ] `forge deploy -e production` succeeded; the version number noted here: ______
+- [x] `forge lint` shows no errors (5 Dec)
+- [x] `forge deploy -e production` succeeded; production is on major version 3 (5 Dec, 06:03 UTC). Redeploy after the code freeze.
 - [ ] Production migrations ran (register loads with no errors on the production install)
-- [ ] App sharing turned on in the Developer Console ("Start sharing your app"); install link copied: ______
+- [x] App sharing turned on in the Developer Console (5 Dec): Sharing with anyone; company "Independent developer"; support aryanaggarwal.k90@gmail.com; privacy policy `docs/PRIVACY.md` on GitHub; personal data "Yes" (with a weekly personal-data report built in).
+  Install link (Jira + Confluence):
+  https://developer.atlassian.com/console/install/3961dc73-a737-4d1f-9383-cb00e17ab910?signature=AYABeC%2FkQzjXrmFaHMFzmOWZYCAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBp98XTtX5Mkh6N%2FM3LQGrNAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMmHMrboUtVHjCjbqQIBEIA7kuUO5j9L35bI5dfGXMQtOOvs89mYTOW2t2swkeIk%2Bj3O6tKYxWf3i67d8wYscQjokYgD2N8xLyFrF0wAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFYPYAT1QJ2IUhYtAkSxS3vAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMemCe4dWEa5z7miMIAgEQgDvtSXWC4QK7MtLudV%2BQYyPiYcW%2BOog0hQvseOJ1JYaKoBt8Wr%2FQxMAJcT9eqbwRLCEagx7cpoSi9%2Fx%2FRgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbkyIyNqs8akm23xE%2BOWTEkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzIL3%2BqsJXT84oMHrECARCAOzbXrPcBiy1EUrQzAeJNN%2F4n7gRuT4HUAYpdFKQLJkMX3pwBqqNTMZ%2F5dfIsINjycjWDicO0VkJH%2B%2BFzAgAAAAAMAAAQAAAAAAAAAAAAAAAAACdjjwx8U04%2Ba6itN46kV3r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKW16Vyr5Ip2DKakQ%2B1BtIqy7QUsm5EQI%2FvY2dtR7T%2BBLDaUHvke3z9nRhQ6LmzAMo%2FAQD9iphHsGT05%2BbQsCLR9Ik%3D&product=jira&product=confluence
 - [ ] Install link tested on a **different, fresh** site:
   - [ ] Jira and Confluence both installed by one link
   - [ ] Empty register shows the getting-started steps
@@ -48,11 +50,11 @@ Tick each box only after checking it yourself.
   - [ ] architecture
   - [ ] optional Automation recipe
   - [ ] troubleshooting (blocked `*.atlassian-dev.net` DNS)
-- [ ] LICENSE (MIT, matching `package.json`)
-- [ ] `tests/` with `npm test` passing
+- [x] LICENSE (MIT, matching `package.json`), added 5 Dec
+- [x] `tests/` with `npm test` passing (32 tests, 5 Dec)
 - [ ] `docs/` updated: these six documents plus the earlier audit set; the remaining-work table shows the final status
 - [ ] Automation flow exported to `docs/automation/` (no personal tokens in the export)
-- [ ] Decide whether the repo should be public for judges. Only make it public if Devpost asks for it or Aryan wants it; check that it contains no secrets first.
+- [x] Repo made public on 5 Dec, after a check of all commits found no secrets (needed for the privacy-policy link)
 
 ## D. Demo video
 

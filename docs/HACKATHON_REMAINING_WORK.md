@@ -1,6 +1,6 @@
 # Decision Trail: Remaining Work Before Submission
 
-**Updated:** 4 Dec 2026
+**Updated:** 5 Dec 2026
 **Deadline (verified):** 22 Dec 2026, 12:00 PM PT = **23 Dec 2026, 1:30 AM IST**. This was confirmed on the Devpost page on 30 Nov and in Atlassian's official community announcement.
 **Our target submission:** **20 Dec 2026**, which leaves two days of buffer.
 **Time left on 1 Dec:** 22 days to the deadline; 19 days to the target.
@@ -22,14 +22,15 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 
 | ID | Task | Current status | Priority | Est. effort | Risk |
 |---|---|---|---|---|---|
-| C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | Not started | Critical | 1 h | Medium: first production deploy |
-| C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | Not started | Critical | 1.5 h | Medium |
+| C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | **Deployed 5 Dec** (major version 3). Migrations run on first install, so they are checked in C3. Redeploy after the code freeze | Critical | 1 h | Medium: first production deploy |
+| C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | **Link created 5 Dec** (Sharing with anyone; link in FINAL_SUBMISSION_CHECKLIST.md). Still to do: test it on a second site | Critical | 1.5 h | Medium |
 | C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | Not started | Critical | 1.5 h | Medium |
 | C4 | First-run empty states and a one-line value statement (register, sidebar, byline) | **Done 4 Dec** (v2.9.0): register, sidebar and byline checked live; the empty-register view itself is checked on the fresh site (C3) | Critical | 1.5 h | Low |
 | C5 | Demo data: a new Confluence page captured live; prepared conflicting and non-conflicting work items; tidy the leftovers (open flags on MOBL-61 and MOBL-62; the old MOBL-61 comment, which needs your OK to delete) | Not started | Critical | 3 h | Low–Medium |
 | C6 | Demo video under 5 minutes, public on YouTube | Not started | Critical | 6 h | Medium: Rovo timing between takes |
 | C7 | Devpost form: story, category (Apps for Software Teams), Best Agents bonus (`rovo:agent`), technology explanation, install link, video | Not started | Critical | 2 h | Low |
-| C8 | README (problem, features, install, try-it-in-2-minutes, architecture, permissions, troubleshooting) + LICENSE (MIT, as `package.json` says) | Not started | Critical | 1.5 h | Low |
+| C8 | README (problem, features, install, try-it-in-2-minutes, architecture, permissions, troubleshooting) + LICENSE (MIT, as `package.json` says) | LICENSE and `docs/PRIVACY.md` done 5 Dec; README still to write | Critical | 1.5 h | Low |
+| C9 | Personal-data reporting for stored account IDs (needed for the "stores personal data: Yes" declaration) | **Done 5 Dec:** weekly scheduled report, closed accounts erased, 5 tests; first live run expected within a week (check the logs) | Critical | 2 h | Low |
 | H1 | Security fix H1: changing a decision's status or superseding it requires edit rights on its source page or work item | Not started | High | 2 h | Medium: Confluence permission check |
 | H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | Not started | High | 4 h | Medium |
 | H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | Not started | High | 1.5 h | Low |
