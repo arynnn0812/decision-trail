@@ -56,4 +56,13 @@ const client = (who) => ({
   },
 });
 
+// Personal-data reporting: records what was reported and answers with
+// `site.accountUpdates` (e.g. [{ accountId, status: 'closed' }]).
+export const privacy = {
+  async reportPersonalData(accounts) {
+    site.reported = accounts;
+    return site.accountUpdates ?? [];
+  },
+};
+
 export default { asUser: () => client('user'), asApp: () => client('app') };

@@ -323,6 +323,10 @@ modules:
     - key: schema-migration-schedule
       function: run-migrations-fn
       interval: hour
+    # Atlassian requires apps that store account IDs to report them regularly.
+    - key: privacy-report-schedule
+      function: privacy-report-fn
+      interval: week
 
   # Function keys must be 23 characters or fewer.
   function:
@@ -344,6 +348,8 @@ modules:
       handler: index.onIssueEvent
     - key: context-status-fn
       handler: index.issueContextStatus
+    - key: privacy-report-fn
+      handler: index.reportStoredAccounts
 
 resources:
   - key: byline-ui
@@ -358,6 +364,7 @@ permissions:
     - read:page:confluence
     - read:comment:confluence
     - read:jira-work
+    - report:personal-data
 
 app:
   runtime:
