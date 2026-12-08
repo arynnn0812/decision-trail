@@ -10,15 +10,7 @@ import ForgeReconciler, {
   useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { DecisionRow, openAgent } from './shared';
-
-/** One line explaining why a drift flag was raised. */
-function driftReason(flag) {
-  if (flag.kind === 'conflict') {
-    return `This work item mentions ${flag.rejected.join(', ')}, which this decision chose against.`;
-  }
-  return `It shares these topics with the decision: ${flag.topic.join(', ')}.`;
-}
+import { DecisionRow, driftReason, openAgent } from './shared';
 
 const DriftWarning = ({ flag, issueKey, busy, onLink, onDismiss, onReview }) => (
   <SectionMessage
@@ -29,6 +21,7 @@ const DriftWarning = ({ flag, issueKey, busy, onLink, onDismiss, onReview }) => 
       <Text>
         <Strong>{flag.ref}</Strong> {flag.title}
       </Text>
+      {flag.decisionText ? <Text>{`The decision: ${flag.decisionText}`}</Text> : null}
       <Text>{driftReason(flag)}</Text>
       <Inline space="space.100" rowSpace="space.100" shouldWrap>
         <Button spacing="compact" appearance="primary" isDisabled={busy} onClick={() => onReview(flag)}>

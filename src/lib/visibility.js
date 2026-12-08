@@ -50,8 +50,9 @@ async function visibleContentIds(ids) {
 }
 
 /** Jira work item keys the user can view. */
+/** Work items the user can see, with their summary (title). */
 async function visibleIssueKeys(keys) {
-  const visible = new Set();
+  const visible = new Map();
   const unique = [...new Set(keys.map((k) => String(k).toUpperCase()))].filter((k) => ISSUE_KEY_RE.test(k));
   for (const chunk of chunks(unique, ISSUE_BATCH)) {
     try {
@@ -65,7 +66,7 @@ async function visibleIssueKeys(keys) {
         continue;
       }
       const body = await res.json();
-      for (const issue of body.issues ?? []) visible.add(String(issue.key).toUpperCase());
+      for (const issue of body.issues ?? []) visible.set(String(issue.key).toUpperCase(), issue.fields?.summary ?? null);
     } catch (error) {
       console.warn('visibility: bulkfetch failed', error.message);
     }
@@ -86,7 +87,7 @@ export async function checkAccess({ sources = [], issueKeys = [] } = {}) {
   ];
   const [pages, issues] = await Promise.all([
     pageIds.length ? visibleContentIds(pageIds) : new Set(),
-    keys.length ? visibleIssueKeys(keys) : new Set(),
+    keys.length ? visibleIssueKeys(keys) : new Map(),
   ]);
 
   const canSeeIssue = (key) => issues.has(String(key ?? '').toUpperCase());
@@ -95,6 +96,8 @@ export async function checkAccess({ sources = [], issueKeys = [] } = {}) {
   return {
     canSeeIssue,
     canSeeSource,
+    /** The work item's summary, if the user can see it (null otherwise). */
+    issueSummary: (key) => issues.get(String(key ?? '').toUpperCase()) ?? null,
     /** A decision row (source_type/source_id) or card (sourceType/sourceId). */
     canSeeDecision: (row) => canSeeSource(row?.source_type ?? row?.sourceType, row?.source_id ?? row?.sourceId),
   };

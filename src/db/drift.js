@@ -24,7 +24,7 @@ function parseTerms(value) {
 // Flag plus the decision it points at, including that decision's source so
 // callers can check the user may see it.
 const FLAG_COLUMNS = `f.issue_key, f.decision_id, f.score, f.matched_terms, f.status, f.updated_at,
-  d.ref, d.title, d.source_type, d.source_id`;
+  d.ref, d.title, d.decision AS decision_text, d.source_type, d.source_id`;
 
 function toFlag(row) {
   const terms = parseTerms(row.matched_terms);
@@ -35,6 +35,7 @@ function toFlag(row) {
     decisionId: row.decision_id,
     ref: row.ref,
     title: row.title,
+    decisionText: row.decision_text ?? null,
     status: row.status,
     score: Number(row.score),
     kind: terms.rejected.length ? 'conflict' : 'related',
@@ -129,6 +130,23 @@ export async function listOpenFlags() {
     .prepare("SELECT decision_id, issue_key FROM drift_flags WHERE status = 'open' LIMIT 2000")
     .execute();
   return result.rows;
+}
+
+/**
+ * Open flags on accepted decisions, newest first, with the decision text, for
+ * the register's "Needs attention" list and its counts. Flags left on a
+ * decision that has since been superseded or rejected are not shown.
+ */
+export async function listOpenFlagDetails(limit = 500) {
+  await ensureSchema();
+  const result = await sql
+    .prepare(
+      `SELECT ${FLAG_COLUMNS} FROM drift_flags f JOIN decisions d ON d.id = f.decision_id
+       WHERE f.status = 'open' AND d.status = 'accepted'
+       ORDER BY f.updated_at DESC LIMIT ${Math.min(Math.max(Number(limit) || 500, 1), 2000)}`
+    )
+    .execute();
+  return (result.rows ?? []).map(toFlag);
 }
 
 /** Marks a flag dismissed or linked. */

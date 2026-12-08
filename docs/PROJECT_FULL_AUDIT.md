@@ -156,15 +156,15 @@ Design-system fit: the app uses UI Kit, so it is automatically Atlassian-styled,
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| H1 | High | Anyone who can see a decision can change its status or supersede it | **Open.** Fix planned (needs edit rights on the source page or work item). |
-| H2 | High | Code uncommitted, no backup | **Resolved.** Pushed to a private GitHub repo. |
+| H1 | High | Anyone who can see a decision can change its status or supersede it | **Fix built 8 Dec**, waiting for deploy: needs edit rights on the source page or work item |
+| H2 | High | Code uncommitted, no backup | **Resolved.** Pushed to GitHub (public since 5 Dec). |
 | M1 | Medium | Prompt injection via page or work item text | Open. Mitigated: the agent quotes evidence, and saving needs user confirmation. Document it. |
-| M2 | Medium | `canEditIssue` falls back to the view check if the permission API fails | Open (fail closed) |
+| M2 | Medium | `canEditIssue` falls back to the view check if the permission API fails | **Fix built 8 Dec** (fails closed), waiting for deploy |
 | M3 | Medium | No live test with a restricted user | Open (needs a second account) |
 | M4 | Medium | Many sequential access-check calls on very large registers | Open (fine at demo scale) |
 | M5 | Medium | Trigger reads every created or updated work item | Open (scope to projects with decisions) |
 | M6 | Medium | Automation flow uses one person's Rovo credits | Open (document) |
-| M7 | Medium | No tests in the repo | Open |
+| M7 | Medium | No tests in the repo | **Done 4 Dec** (40 tests on 8 Dec) |
 | L1–L6 | Low | Debug log; URL scheme check; blog-post scope; ref-collision retry; drift counts include non-accepted decisions; duplicate events | Open |
 
 ---

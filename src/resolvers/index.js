@@ -13,11 +13,11 @@ import {
   setStatus, STATUSES, supersede, unlinkIssue,
 } from '../db/decisions';
 import {
-  getOpenFlagsForDecision, getOpenFlagsForIssue, listOpenFlags, setFlagStatus,
+  getOpenFlagsForDecision, getOpenFlagsForIssue, listOpenFlagDetails, setFlagStatus,
 } from '../db/drift';
 import { checkIssueForDrift } from '../drift/check';
-import { canEditIssue } from '../lib/atlassian';
-import { clean, extractTerms, REF_RE } from '../lib/validate';
+import { canEditIssue, canEditSource } from '../lib/atlassian';
+import { clean, extractTerms, ISSUE_KEY_RE, REF_RE } from '../lib/validate';
 import { checkAccess, sourcesOf } from '../lib/visibility';
 
 const resolver = new Resolver();
@@ -62,6 +62,7 @@ function toDriftCard(flag) {
     issueKey: flag.issueKey,
     ref: flag.ref,
     title: flag.title,
+    decisionText: flag.decisionText ?? null,
     kind: flag.kind,
     topic: flag.topic,
     rejected: flag.rejected,
@@ -71,6 +72,12 @@ function toDriftCard(flag) {
 function issueKeyFrom(context) {
   const key = context?.extension?.issue?.key;
   return key ? String(key).toUpperCase() : null;
+}
+
+/** A work item key sent by the register (which has no work item context). */
+function issueKeyFromPayload(payload) {
+  const key = clean(payload?.issueKey, 32)?.toUpperCase();
+  return key && ISSUE_KEY_RE.test(key) ? key : null;
 }
 
 function refFrom(value) {
@@ -171,7 +178,8 @@ resolver.define('checkDrift', async ({ context }) => {
 
 /** Shared guard for acting on a drift flag shown on this work item. */
 async function driftTarget(payload, context) {
-  const issueKey = issueKeyFrom(context);
+  // In the sidebar the work item comes from the context; in the register it is sent.
+  const issueKey = issueKeyFrom(context) ?? issueKeyFromPayload(payload);
   const ref = refFrom(payload?.ref);
   if (!issueKey || !ref) return { error: 'Nothing to update.' };
   if (!(await canEditIssue(issueKey))) {
@@ -203,29 +211,51 @@ resolver.define('dismissDrift', async ({ payload, context }) => {
 // Decision Register (global page in Jira and Confluence)
 // ---------------------------------------------------------------------------
 
-resolver.define('getRegister', async ({ payload }) => {
+resolver.define('getRegister', async ({ payload, context }) => {
   const filter = STATUS_FILTERS[payload?.status] ? payload.status : 'current';
   const terms = extractTerms(clean(payload?.q, 200) ?? '');
-  const [all, links, flags] = await Promise.all([listDecisions(), listAllLinks(), listOpenFlags()]);
+  const [all, links, flags] = await Promise.all([listDecisions(), listAllLinks(), listOpenFlagDetails()]);
 
   // One access check covers the decisions' sources and every work item counted.
   const access = await checkAccess({
-    sources: sourcesOf(all),
-    issueKeys: [...links.map((l) => l.issue_key), ...flags.map((f) => f.issue_key)],
+    sources: sourcesOf([...all, ...flags]),
+    issueKeys: [...links.map((l) => l.issue_key), ...flags.map((f) => f.issueKey)],
   });
   const visible = all.filter(access.canSeeDecision);
-  const linkCounts = countBy(links.filter((l) => access.canSeeIssue(l.issue_key)), 'decision_id');
-  const driftCounts = countBy(flags.filter((f) => access.canSeeIssue(f.issue_key)), 'decision_id');
+  const visibleIds = new Set(visible.map((row) => row.id));
+  const visibleLinks = links.filter((l) => visibleIds.has(l.decision_id) && access.canSeeIssue(l.issue_key));
+  // Open flags on accepted decisions, where the user can see both sides.
+  const visibleFlags = flags.filter((f) => access.canSeeIssue(f.issueKey) && access.canSeeDecision(f));
+  const linkCounts = countBy(visibleLinks, 'decision_id');
+  const driftCounts = countBy(visibleFlags.map((f) => ({ decision_id: f.decisionId })), 'decision_id');
 
   // Counts are of what this user can see, across all statuses.
   const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]));
   for (const row of visible) counts[row.status] = (counts[row.status] ?? 0) + 1;
+
+  const siteUrl = context?.siteUrl ?? '';
+  // "Needs attention": conflicts first, then related work, newest first within each.
+  const attention = [...visibleFlags]
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'conflict' ? -1 : 1))
+    .slice(0, 50)
+    .map((f) => ({
+      ...toDriftCard(f),
+      issueSummary: access.issueSummary(f.issueKey),
+      url: siteUrl ? `${siteUrl}/browse/${f.issueKey}` : null,
+    }));
 
   const statuses = STATUS_FILTERS[filter];
   const shown = visible.filter((row) => (!statuses.length || statuses.includes(row.status)) && matchesTerms(row, terms));
   return {
     filter,
     counts,
+    stats: {
+      current: (counts.accepted ?? 0) + (counts.proposed ?? 0),
+      flaggedWorkItems: new Set(visibleFlags.map((f) => f.issueKey)).size,
+      linkedWorkItems: new Set(visibleLinks.map((l) => l.issue_key)).size,
+      superseded: counts.superseded ?? 0,
+    },
+    attention,
     decisions: shown.map((row) =>
       toCard({ ...row, link_count: linkCounts.get(row.id) ?? 0, drift_count: driftCounts.get(row.id) ?? 0 })
     ),
@@ -289,6 +319,9 @@ resolver.define('getDecision', async ({ payload, context }) => {
   };
 });
 
+const EDIT_DENIED =
+  'Only people who can edit the page or work item this decision came from can change it.';
+
 resolver.define('setDecisionStatus', async ({ payload, context }) => {
   const ref = refFrom(payload?.ref);
   const status = clean(payload?.status, 20)?.toLowerCase();
@@ -296,6 +329,16 @@ resolver.define('setDecisionStatus', async ({ payload, context }) => {
   const decision = await visibleDecision(ref);
   if (!decision) return { ok: false, error: NOT_FOUND };
   if (decision.status === status) return { ok: true };
+  if (!(await canEditSource(decision.source_type, decision.source_id))) return { ok: false, error: EDIT_DENIED };
+  // Changing a superseded decision's status removes its "replaced by" link,
+  // so it must be confirmed explicitly.
+  if (decision.status === 'superseded' && payload?.confirmRestore !== true) {
+    return {
+      ok: false,
+      needsConfirm: true,
+      error: `${ref} was replaced by ${decision.superseded_by_ref ?? 'another decision'}. Confirm to restore it.`,
+    };
+  }
   await setStatus(decision.id, status, context?.accountId ?? null);
   return { ok: true };
 });
@@ -312,6 +355,9 @@ resolver.define('supersedeDecision', async ({ payload, context }) => {
   const access = await checkAccess({ sources: sourcesOf([oldDecision, newDecision]) });
   if (!access.canSeeDecision(oldDecision) || !access.canSeeDecision(newDecision)) {
     return { ok: false, error: NOT_FOUND };
+  }
+  if (!(await canEditSource(oldDecision.source_type, oldDecision.source_id))) {
+    return { ok: false, error: EDIT_DENIED };
   }
   // Only a current decision can replace another, which also rules out loops.
   if (newDecision.status === 'superseded' || newDecision.status === 'rejected') {

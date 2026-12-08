@@ -23,8 +23,13 @@ db.handler = (q, p) => {
   if (q.includes('SELECT DISTINCT decision_id, issue_key FROM decision_links')) {
     return { rows: [{ decision_id: 'a', issue_key: 'MOBL-1' }, { decision_id: 'a', issue_key: 'SECRET-1' }] };
   }
-  if (q.includes("FROM drift_flags WHERE status = 'open'")) {
-    return { rows: [{ decision_id: 'a', issue_key: 'MOBL-2' }, { decision_id: 'a', issue_key: 'SECRET-2' }] };
+  if (q.includes("WHERE f.status = 'open' AND d.status = 'accepted'")) {
+    const flag = (issueKey, d, rejected) => ({
+      issue_key: issueKey, decision_id: d.id, score: 9, status: 'open', ref: d.ref, title: d.title,
+      decision_text: d.decision, matched_terms: JSON.stringify({ topic: ['payments'], rejected }),
+      source_type: d.source_type, source_id: d.source_id, updated_at: '2026-12-01 10:00:00',
+    });
+    return { rows: [flag('MOBL-2', seen, ['mysql']), flag('SECRET-2', seen, ['mysql']), flag('MOBL-1', hiddenPage, [])] };
   }
   if (q.includes('FROM drift_flags f')) {
     return {
@@ -60,6 +65,17 @@ test('register lists, counts and searches only visible decisions', async () => {
   assert.deepEqual(register.counts, { proposed: 1, accepted: 1, superseded: 0, rejected: 0 });
   const search = await R.getRegister({ payload: { status: 'current', q: 'index' }, context });
   assert.deepEqual(search.decisions.map((d) => d.ref), ['D-CCCCCC']);
+});
+
+test('register "Needs attention" and tiles only count what the user can see', async () => {
+  const register = await R.getRegister({ payload: { status: 'current' }, context });
+  // SECRET-2 (hidden work item) and the flag on D-BBBBBB (hidden page) are left out.
+  assert.deepEqual(register.attention, [{
+    issueKey: 'MOBL-2', ref: 'D-AAAAAA', title: 'Use PostgreSQL for payments', decisionText: 'Use PostgreSQL for payments',
+    kind: 'conflict', topic: ['payments'], rejected: ['mysql'],
+    issueSummary: 'Summary of MOBL-2', url: 'https://site/browse/MOBL-2',
+  }]);
+  assert.deepEqual(register.stats, { current: 2, flaggedWorkItems: 1, linkedWorkItems: 1, superseded: 0 });
 });
 
 test('sidebar hides decisions and warnings from pages the user cannot open', async () => {

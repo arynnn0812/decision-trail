@@ -175,17 +175,55 @@ export async function readIssueSummary(issueKey, { asApp = false } = {}) {
  * available, falls back to "can see the work item".
  */
 export async function canEditIssue(issueKey) {
-  const res = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=EDIT_ISSUES`, {
-      headers: { Accept: 'application/json' },
-    });
-  if (res.ok) {
+  try {
+    const res = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=EDIT_ISSUES`, {
+        headers: { Accept: 'application/json' },
+      });
+    if (!res.ok) {
+      // Fail closed: if Jira can't confirm edit rights, the change is refused.
+      console.warn(`mypermissions returned ${res.status}; treating as no edit permission`);
+      return false;
+    }
     const body = await res.json();
     return Boolean(body?.permissions?.EDIT_ISSUES?.havePermission);
+  } catch (error) {
+    console.warn('mypermissions failed; treating as no edit permission', error.message);
+    return false;
   }
-  console.warn(`mypermissions returned ${res.status} for ${issueKey}; falling back to view check`);
-  return canSeeIssue(issueKey);
+}
+
+/**
+ * True if the user can edit the Confluence page. Uses the page's permitted
+ * operations (scope read:page:confluence, which the app already has).
+ * Fails closed.
+ */
+export async function canEditPage(pageId) {
+  try {
+    const res = await api
+      .asUser()
+      .requestConfluence(route`/wiki/api/v2/pages/${pageId}/operations`, {
+        headers: { Accept: 'application/json' },
+      });
+    if (!res.ok) {
+      console.warn(`page operations returned ${res.status}; treating as no edit permission`);
+      return false;
+    }
+    const body = await res.json();
+    return (body?.operations ?? []).some((op) => op?.operation === 'update');
+  } catch (error) {
+    console.warn('page operations failed; treating as no edit permission', error.message);
+    return false;
+  }
+}
+
+/** True if the user can edit the page or work item a decision came from. */
+export async function canEditSource(sourceType, sourceId) {
+  if (!sourceId) return false;
+  if (sourceType === 'confluence') return canEditPage(String(sourceId));
+  if (sourceType === 'jira') return canEditIssue(String(sourceId).toUpperCase());
+  return false;
 }
 
 /** True if the user can see the work item (used before linking to it). */

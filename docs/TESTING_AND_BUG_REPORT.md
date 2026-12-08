@@ -68,6 +68,16 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | L22 | Same test after the fix (version 2.10.0), in a new Rovo chat | **PASS.** "…all the decisions mentioned have already been recorded", listing D-C56494 (Accepted), D-6D7CF1 (Accepted) and D-49CE2A (Superseded by D-6D7CF1); "There are no new decisions to save"; the Redis open question is not treated as a decision. |
 | – | Empty register on a site with no decisions (getting-started view) | NOT RUN here (this site has decisions); covered by the fresh-site test C3 |
 
+## 3c. Audit on 8 Dec
+
+| ID | Check | Result |
+|---|---|---|
+| S6 | `npm test` on the Mac | **PASS**: 40 tests (6 new for H1/B4, 2 for the register dashboard) |
+| S7 | Injected bugs: removing the edit-rights check makes 3 tests fail; removing the conflict rule or the visibility check made 4 fail (4 Dec) | **PASS** (the tests catch real regressions) |
+| L23 | Live register (v3.0.0) still loads with "2 accepted · 0 proposed · 1 superseded · 0 rejected" | **PASS** |
+| L24 | Weekly personal-data report: log line in development 1–8 Dec | **Not yet run** (expected by about 12 Dec); re-check |
+| – | Register dashboard, H1, B4/B5 on the live site | NOT RUN: waiting for deploy |
+
 ## 4. Earlier live results (code unchanged since)
 
 | Date | Result |
@@ -101,14 +111,14 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | B1 | High (environment) | JioFiber DNS refused `*.cdn.prod.atlassian-dev.net`, so every Forge screen hung on "loading" in both browsers. Diagnosed with `nslookup`: the router's DNS answered REFUSED; Cloudflare (1.1.1.1) answered correctly. | Aryan's network | **Fixed 1 Dec:** Mac Wi-Fi DNS set to 1.1.1.1 / 1.0.0.1 (+ IPv6). Undo with `sudo networksetup -setdnsservers Wi-Fi empty`. Add to README troubleshooting. |
 | B2 | Medium (process) | Mock test fixtures drifted out of date; tests live outside the repo | `/tmp/bt` | Fixtures updated 1 Dec; move into the repo (H8) |
 | B3 | Low | On an already-captured page, the agent offers to save the decisions again | Agent prompt, get-source | **Fixed 4 Dec** (v2.10.0): get-source returns `alreadyRecorded`, and the prompt uses it. Verified live in a new chat (L22). |
-| B4 | Medium | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
-| B5 | Low | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
+| B4 | Medium (**fix built 8 Dec**) | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
+| B5 | Low (**fix built 8 Dec**) | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
 | B6 | Low (data) | No history for records created before migration v004 (24 Nov), e.g. D-C56494 | data | Fresh demo data (C5) |
 | B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths (M3) |
 | B8 | Low | Mixed terms: "Drift" vs "conflict" vs "goes against" | all screens | H5 |
 | B9 | High (judging) | Empty register and sidebar give no guidance on a fresh install | register, sidebar, byline | C4 |
-| B11 | Low | Pressing Enter in the register's Search box doesn't search; you must click **Search** | register | Small fix in the next UI batch |
+| B11 | Low | Pressing Enter in the register's Search box doesn't search; you must click **Search** | register | Deferred: UI Kit's Textfield has no key handler, so the search box has to become a Form |
 | B10 | Low | Leftover open conflict flags (MOBL-61 → D-C56494, MOBL-62 → D-6D7CF1) and MOBL-61's old empty-verdict comment | site data | Review before the demo; deleting the comment needs Aryan's OK |
-| – | High (security) | H1: status changes need only view access | resolvers | H1 |
+| – | High (security) | H1: status changes need only view access | resolvers | **Fix built 8 Dec** (edit rights on the source); waiting for deploy |
 
 **Observation from 1 Dec, resolved 4 Dec:** *Capture decisions* in the byline seemed not to open Rovo in an 800 px window. On 4 Dec at 1280 px it opened Rovo with the correct capture prompt (L18).

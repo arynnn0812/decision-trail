@@ -24,6 +24,14 @@ export const LINK_LABEL = {
 };
 
 /** Opens Rovo chat with the Decision Trail agent and a starting prompt. */
+/** One line explaining why a work item was flagged against a decision. */
+export function driftReason(flag) {
+  if (flag.kind === 'conflict') {
+    return `This work item mentions ${flag.rejected.join(', ')}, which this decision chose against.`;
+  }
+  return `It shares these topics with the decision: ${flag.topic.join(', ')}.`;
+}
+
 export async function openAgent(prompt) {
   const enabled = await rovo.isEnabled();
   if (!enabled) {

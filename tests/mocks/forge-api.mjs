@@ -7,6 +7,9 @@
 export const site = (globalThis.__testSite ??= {
   pages: new Set(['111']),
   issues: new Set(['MOBL-1', 'MOBL-2']),
+  // Pages and work items the fake user may edit (not just view).
+  editablePages: new Set(['111']),
+  editableIssues: new Set(['MOBL-1', 'MOBL-2', 'MOBL-60']),
   summary: 'Payments database migration',
   calls: [],
 });
@@ -24,6 +27,11 @@ const client = (who) => ({
   async requestConfluence(request) {
     const url = String(request);
     site.calls.push([who, url]);
+    const operations = url.match(/\/wiki\/api\/v2\/pages\/(\d+)\/operations/);
+    if (operations) {
+      const canEdit = site.editablePages.has(operations[1]);
+      return ok({ operations: [{ operation: 'read', targetType: 'page' }, ...(canEdit ? [{ operation: 'update', targetType: 'page' }] : [])] });
+    }
     if (url.includes('/wiki/api/v2/pages?') || url.includes('/wiki/api/v2/blogposts?')) {
       const ids = decodeURIComponent(new URLSearchParams(url.split('?')[1]).get('id')).split(',');
       const visible = url.includes('/pages?') ? ids.filter((id) => site.pages.has(id)) : [];
@@ -36,9 +44,15 @@ const client = (who) => ({
     site.calls.push([who, url]);
     if (url.includes('bulkfetch')) {
       const keys = JSON.parse(options.body).issueIdsOrKeys;
-      return ok({ issues: keys.filter((key) => site.issues.has(key)).map((key) => ({ key })), issueErrors: [] });
+      return ok({
+        issues: keys.filter((key) => site.issues.has(key)).map((key) => ({ key, fields: { summary: `Summary of ${key}` } })),
+        issueErrors: [],
+      });
     }
-    if (url.includes('mypermissions')) return ok({ permissions: { EDIT_ISSUES: { havePermission: true } } });
+    if (url.includes('mypermissions')) {
+      const key = new URLSearchParams(url.split('?')[1]).get('issueKey');
+      return ok({ permissions: { EDIT_ISSUES: { havePermission: site.editableIssues.has(String(key).toUpperCase()) } } });
+    }
     if (url.includes('/issue/')) {
       return ok({
         key: url.match(/issue\/([A-Z]+-\d+)/)?.[1] ?? 'MOBL-1',

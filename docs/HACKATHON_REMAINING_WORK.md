@@ -1,6 +1,6 @@
 # Decision Trail: Remaining Work Before Submission
 
-**Updated:** 5 Dec 2026
+**Updated:** 8 Dec 2026
 **Deadline (verified):** 22 Dec 2026, 12:00 PM PT = **23 Dec 2026, 1:30 AM IST**. This was confirmed on the Devpost page on 30 Nov and in Atlassian's official community announcement.
 **Our target submission:** **20 Dec 2026**, which leaves two days of buffer.
 **Time left on 1 Dec:** 22 days to the deadline; 19 days to the target.
@@ -31,19 +31,19 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 | C7 | Devpost form: story, category (Apps for Software Teams), Best Agents bonus (`rovo:agent`), technology explanation, install link, video | Not started | Critical | 2 h | Low |
 | C8 | README (problem, features, install, try-it-in-2-minutes, architecture, permissions, troubleshooting) + LICENSE (MIT, as `package.json` says) | LICENSE and `docs/PRIVACY.md` done 5 Dec; README still to write | Critical | 1.5 h | Low |
 | C9 | Personal-data reporting for stored account IDs (needed for the "stores personal data: Yes" declaration) | **Done 5 Dec:** weekly scheduled report, closed accounts erased, 5 tests; first live run expected within a week (check the logs) | Critical | 2 h | Low |
-| H1 | Security fix H1: changing a decision's status or superseding it requires edit rights on its source page or work item | Not started | High | 2 h | Medium: Confluence permission check |
-| H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | Not started | High | 4 h | Medium |
-| H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | Not started | High | 1.5 h | Low |
-| H4 | Summary tiles from real counts: current decisions, open conflicts, linked work items, superseded | Not started | High | 1.5 h | Low |
+| H1 | Security fix H1: changing a decision's status or superseding it requires edit rights on its source page or work item | **Built 8 Dec, waiting for deploy:** status changes and superseding need edit rights on the source page (page operations API, existing scope) or work item; 6 tests | High | 2 h | Medium: Confluence permission check |
+| H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | **Built 7 Dec, waiting for deploy:** "Needs attention" tab with Review / Link / Dismiss / Open decision | High | 4 h | Medium |
+| H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | **Built 7 Dec, waiting for deploy:** work item title and decision text in the register and sidebar | High | 1.5 h | Low |
+| H4 | Summary tiles from real counts: current decisions, open conflicts, linked work items, superseded | **Built 7 Dec, waiting for deploy:** 4 tiles from real counts | High | 1.5 h | Low |
 | H5 | Plain wording: "Drift" → "Possible conflicts" in all screens (internal names unchanged) | **Done 4 Dec** (v2.9.0): "Flagged work" / "to review" / "Check against decisions"; the count includes related items, so not "Possible conflicts" | High | 0.5 h | Low |
 | H6 | Agent prompt: never offer to "save again" a decision that is already recorded (bug B3) | **Done 4 Dec** (v2.10.0): get-source returns `alreadyRecorded`; verified live in a new Rovo chat | High | 0.25 h | Low |
 | H7 | Live checks still open: T12 reworded duplicate, T15 register search, T17 status buttons, T22 conflict check on edit; restricted second user (M3) | Not started | High | 2.5 h | Medium: needs a second account |
 | H8 | Put the mock tests in the repo (`tests/`, `npm test` with `node:test`) | **Done 4 Dec:** 25 tests in `tests/`, `npm test` passes on the Mac; checked that injected bugs make them fail | High | 2 h | Low |
-| M1 | Detail pop-up polish: clickable "Replaced by" and "Replaces"; actions grouped at the bottom; confirm before un-superseding (bug B4) | Not started | Medium | 2 h | Low |
+| M1 | Detail pop-up polish: clickable "Replaced by" and "Replaces"; actions grouped at the bottom; confirm before un-superseding (bug B4) | **Built 8 Dec, waiting for deploy:** clickable "Replaced by"/"Replaces"; superseded decisions only offer "Restore as accepted…" with a confirmation (also enforced by the backend) | Medium | 2 h | Low |
 | M2 | **Recent activity** list (last 15 real events) on the register | Not started | Medium | 2 h | Low–Medium |
-| M3 | Table column widths (refs don't wrap); drop the duplicate heading in Jira; Enter in the Search box runs the search (B11) | Not started | Medium | 0.5 h | Low |
+| M3 | Table column widths (refs don't wrap); drop the duplicate heading in Jira; Enter in the Search box runs the search (B11) | Column widths built 7 Dec; Enter-to-search (B11) deferred: UI Kit Textfield has no key handler, so it needs a Form | Medium | 0.5 h | Low |
 | M4 | Export the Automation flow to `docs/automation/` and document it as an optional recipe (it is not part of the install) | Not started | Medium | 0.5 h | Low |
-| M5 | Quick fixes: remove the debug log (L1); fail closed in `canEditIssue` (M2); conflict counts only for accepted decisions (L5) | Debug log (L1) removed 4 Dec; M2 and L5 still open | Medium | 1 h | Low |
+| M5 | Quick fixes: remove the debug log (L1); fail closed in `canEditIssue` (M2); conflict counts only for accepted decisions (L5) | L1 done 4 Dec; M2 (fail closed) and L5 (counts only accepted decisions) built 7–8 Dec, waiting for deploy | Medium | 1 h | Low |
 | M6 | Manual "Record a decision" form in the register (fallback when Rovo is off) | Not started | Medium | 3.5 h | Medium |
 | O1 | Link straight to one decision (URL opens its detail) | Not started | Optional | 2 h | Medium |
 | O2 | Scale work: parallel access checks (M4), limit the trigger to projects with decisions (M5), ref retry (L4), event de-duplication (L6) | Not started | Optional | 3 h | Low |
@@ -60,6 +60,20 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 | **Critical + High + Medium** | **≈ 42 h** |
 
 At about 2.5 focused hours a day, Critical + High + Medium fits by 20 Dec with a small buffer. If there's less time, drop M6 first, then M2.
+
+---
+
+## Status on 8 Dec (audit)
+
+- **Time left:** 14 days to the deadline (23 Dec, 1:30 AM IST); 12 days to the 20 Dec target.
+- **On GitHub (commit `8113e15`, public):** wording, empty states, already-recorded check, tests, personal-data report, privacy policy, licence.
+- **Deployed:** development and production at major version 3 (5 Dec). Sharing is on, and the install link is in FINAL_SUBMISSION_CHECKLIST.md.
+- **Built but not deployed or committed (12 files, 40 tests passing):** register dashboard (H2, H3, H4), H1 edit-rights fix, M1/B4/B5 detail fixes, M2, L5, column widths.
+- **Waiting on Aryan:**
+  1. deploy and commit this batch;
+  2. create the second (fresh) site, which C2, C3, the M3 restricted-user test and recording option A all need.
+- **To check later:** the weekly personal-data report has not run yet (no log line from 1–8 Dec). As a weekly job deployed on 5 Dec, it should run by about 12 Dec.
+- **Behind plan by about 2 days:** H1 was planned for 6–7 Dec. The week-2 items (README, fresh-site test, demo data) now start 9–10 Dec.
 
 ---
 

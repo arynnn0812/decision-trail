@@ -26,7 +26,7 @@ const flagDb = (q, p) => {
   if (q.includes('FROM drift_flags f JOIN decisions d')) {
     return {
       rows: [...flags.values()].filter((f) => f.status === 'open')
-        .map((f) => ({ ...f, ref: fargate.ref, title: fargate.title, source_type: 'confluence', source_id: '111' })),
+        .map((f) => ({ ...f, ref: fargate.ref, title: fargate.title, decision_text: fargate.decision, source_type: 'confluence', source_id: '111' })),
     };
   }
   if (q.startsWith('UPDATE drift_flags')) {
@@ -61,6 +61,7 @@ test('the sidebar and the agent both see the warning', async () => {
   const panel = await R.getIssueDecisions({ context: panelContext });
   assert.deepEqual(panel.drift, [{
     issueKey: 'MOBL-60', ref: 'D-6D7CF1', title: 'Deploy payments service on AWS ECS Fargate',
+    decisionText: 'Deploy the payments service on AWS ECS Fargate rather than Kubernetes.',
     kind: 'conflict', topic: ['payments'], rejected: ['kubernetes'],
   }]);
   const related = await getRelatedDecisions({ context: { jira: { issueKey: 'MOBL-60' } } });
@@ -77,6 +78,18 @@ test('a dismissed warning stays dismissed after the work item is edited', async 
   assert.equal(flags.get('fg').status, 'dismissed');
   assert.equal((await R.getIssueDecisions({ context: panelContext })).drift.length, 0);
   assert.deepEqual(await R.checkDrift({ context: panelContext }), { ok: true, count: 0 });
+});
+
+test('the register can dismiss a warning by sending the work item key (no work item context)', async () => {
+  db.handler = flagDb;
+  flags.set('fg', { ...flags.get('fg'), status: 'open' });
+  const result = await R.dismissDrift({ payload: { ref: 'D-6D7CF1', issueKey: 'mobl-60' }, context: { accountId: 'acc1' } });
+  assert.deepEqual(result, { ok: true });
+  assert.equal(flags.get('fg').status, 'dismissed');
+  assert.deepEqual(await R.dismissDrift({ payload: { ref: 'D-6D7CF1', issueKey: "x'; drop" }, context: {} }), {
+    ok: false,
+    error: 'Nothing to update.',
+  });
 });
 
 test('sidebar header: conflict, related, linked only, nothing, and a bad key', async () => {
