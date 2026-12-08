@@ -76,7 +76,12 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | S7 | Injected bugs: removing the edit-rights check makes 3 tests fail; removing the conflict rule or the visibility check made 4 fail (4 Dec) | **PASS** (the tests catch real regressions) |
 | L23 | Live register (v3.0.0) still loads with "2 accepted · 0 proposed · 1 superseded · 0 rejected" | **PASS** |
 | L24 | Weekly personal-data report: log line in development 1–8 Dec | **Not yet run** (expected by about 12 Dec); re-check |
-| – | Register dashboard, H1, B4/B5 on the live site | NOT RUN: waiting for deploy |
+| L25 | Register after deploy (8 Dec, 13:10 UTC): tiles show 2 current decisions, 2 work items to review, 2 linked work items, 1 superseded | **PASS** |
+| L26 | "Needs attention (2)" opens first: MOBL-62 → D-6D7CF1 and MOBL-61 → D-C56494, each with work item title, decision, "What was decided" and reason | **PASS** |
+| L27 | "All decisions" tab: table with fixed column widths (refs on one line at 1280 px) | **PASS** |
+| L28 | D-6D7CF1 "Replaces" → click D-49CE2A opens it; it shows "Replaced by D-6D7CF1" (clickable) and only **Restore as accepted…**; the confirmation text appears; **Cancel** leaves it superseded with history unchanged | **PASS** (not confirmed, so no data changed) |
+| L29 | MOBL-62 sidebar warning includes "The decision: Deploy the service on AWS ECS Fargate rather than Kubernetes." | **PASS** |
+| – | H1 refusal for a user who can view but not edit | NOT RUN live (needs a second, restricted account: M3); covered by 6 tests |
 
 ## 4. Earlier live results (code unchanged since)
 
