@@ -24,14 +24,14 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 |---|---|---|---|---|---|
 | C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | **Done:** production redeployed 8 Dec 13:15 UTC (v3.1.0); migrations confirmed by the fresh install (register loads) | Critical | 1 h | Medium: first production deploy |
 | C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | **Done 8 Dec:** install link used on the new site decisiontrail-demo.atlassian.net (production, Jira + Confluence, v3.1.0, "Up to date"). Note: the Confluence box starts **unticked** in Atlassian's install dialog, so README and Devpost must say to tick it | Critical | 1.5 h | Medium |
-| C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | **Partly done 8 Dec:** empty register shows "No decisions recorded yet" + getting-started steps. Still to do: capture from a page and a conflict on a new work item (needs the demo page) | Critical | 1.5 h | Medium |
+| C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | **Partly done 8 Dec on decisiontrail-demo:** empty register + byline empty state OK, no DEV labels. **Blocked:** Rovo isn't active on the free Cloud Developer Bundle site ("Rovo is not turned on for this site, so the agent cannot open"), a known issue for Codegeist entrants. Demo page "Notifications service: design review" is ready in space PAYENG | Critical | 1.5 h | Medium |
 | C4 | First-run empty states and a one-line value statement (register, sidebar, byline) | **Done 4 Dec** (v2.9.0): register, sidebar and byline checked live; the empty-register view itself is checked on the fresh site (C3) | Critical | 1.5 h | Low |
 | C5 | Demo data: a new Confluence page captured live; prepared conflicting and non-conflicting work items; tidy the leftovers (open flags on MOBL-61 and MOBL-62; the old MOBL-61 comment, which needs your OK to delete) | Not started | Critical | 3 h | Low–Medium |
 | C6 | Demo video under 5 minutes, public on YouTube | Not started | Critical | 6 h | Medium: Rovo timing between takes |
 | C7 | Devpost form: story, category (Apps for Software Teams), Best Agents bonus (`rovo:agent`), technology explanation, install link, video | Not started | Critical | 2 h | Low |
 | C8 | README (problem, features, install, try-it-in-2-minutes, architecture, permissions, troubleshooting) + LICENSE (MIT, as `package.json` says) | LICENSE and PRIVACY done 5 Dec; **README written 8 Dec** (screenshots to add after the demo data exists) | Critical | 1.5 h | Low |
 | C9 | Personal-data reporting for stored account IDs (needed for the "stores personal data: Yes" declaration) | **Done 5 Dec:** weekly scheduled report, closed accounts erased, 5 tests; first live run expected within a week (check the logs) | Critical | 2 h | Low |
-| C10 | Give the app a proper display name ("Decision Trail" instead of "decision-trail") in Developer Console → Settings, so the install page looks finished | Not started | High | 0.25 h | Low |
+| C10 | Give the app a proper display name ("Decision Trail" instead of "decision-trail") in Developer Console → Settings, so the install page looks finished | **Done 8 Dec:** app renamed "Decision Trail", with a description | High | 0.25 h | Low |
 | H1 | Security fix H1: changing a decision's status or superseding it requires edit rights on its source page or work item | **Done 8 Dec (deployed, checked live):** status changes and superseding need edit rights on the source page (page operations API, existing scope) or work item; 6 tests | High | 2 h | Medium: Confluence permission check |
 | H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | **Done 8 Dec (deployed, checked live):** "Needs attention" tab with Review / Link / Dismiss / Open decision | High | 4 h | Medium |
 | H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | **Done 8 Dec (deployed, checked live):** work item title and decision text in the register and sidebar | High | 1.5 h | Low |
@@ -45,7 +45,7 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 | M3 | Table column widths (refs don't wrap); drop the duplicate heading in Jira; Enter in the Search box runs the search (B11) | Column widths built 7 Dec; Enter-to-search (B11) deferred: UI Kit Textfield has no key handler, so it needs a Form | Medium | 0.5 h | Low |
 | M4 | Export the Automation flow to `docs/automation/` and document it as an optional recipe (it is not part of the install) | Not started | Medium | 0.5 h | Low |
 | M5 | Quick fixes: remove the debug log (L1); fail closed in `canEditIssue` (M2); conflict counts only for accepted decisions (L5) | L1 done 4 Dec; M2 (fail closed) and L5 (counts only accepted decisions) built 7–8 Dec, waiting for deploy | Medium | 1 h | Low |
-| M6 | Manual "Record a decision" form in the register (fallback when Rovo is off) | Not started | Medium | 3.5 h | Medium |
+| M6 | Manual "Record a decision" form in the register (fallback when Rovo is off) | Not started. Useful for free sites without Rovo, but **judges' sites have Rovo** (Atlassian staff answer on the developer forum, Nov 2026), so it stays optional | Medium | 3.5 h | Medium |
 | O1 | Link straight to one decision (URL opens its detail) | Not started | Optional | 2 h | Medium |
 | O2 | Scale work: parallel access checks (M4), limit the trigger to projects with decisions (M5), ref retry (L4), event de-duplication (L6) | Not started | Optional | 3 h | Low |
 | O3 | Relationship graph visualisation | Not started | Optional, **not recommended** | 8 h+ | High: needs Custom UI |
@@ -75,6 +75,16 @@ At about 2.5 focused hours a day, Critical + High + Medium fits by 20 Dec with a
   2. ~~create the second (fresh) site~~: **done 8 Dec**, decisiontrail-demo.atlassian.net (Jira project PAY "Payments Platform", Rovo available, Decision Trail installed from the link).
 - **To check later:** the weekly personal-data report has not run yet (no log line from 1–8 Dec). As a weekly job deployed on 5 Dec, it should run by about 12 Dec.
 - **Behind plan by about 2 days:** H1 was planned for 6–7 Dec. The week-2 items (README, fresh-site test, demo data) now start 9–10 Dec.
+
+### Finding on 8 Dec: Rovo on free developer sites
+
+- **What happened:** the new free Cloud Developer Bundle site (decisiontrail-demo) has **no Rovo chat**, although Admin → AI and Rovo → Access says "Rovo features are available for all apps". Decision Trail's capture button correctly says "Rovo is not turned on for this site". Other Codegeist 2026 entrants report the same on the developer forum.
+- **Workaround suggested there:** a **Forge demo site**, which includes enterprise Jira, Confluence and Rovo and lasts 90 days per developer. Run `forge site provision`, then `forge install --demo-site`.
+- **Judges:** an Atlassian staff answer on the developer forum (thread "Codegeist 2026: will judges' test sites have Rovo enabled…") says judges use the same demo sites, which include Rovo, and that the installation link works on any site.
+- **Consequences:**
+  - (1) Record the demo on a Rovo-enabled site: the demo site, or the current site (which shows "DEV" labels).
+  - (2) Optional: a manual "Record a decision" form (M6), for people on free sites without Rovo.
+  - (3) State the Rovo requirement clearly in the README and on Devpost (done in the README).
 
 ---
 
