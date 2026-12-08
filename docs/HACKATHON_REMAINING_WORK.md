@@ -22,15 +22,16 @@ Effort is in focused hours for Aryan with Claude's help. Risk is the chance of a
 
 | ID | Task | Current status | Priority | Est. effort | Risk |
 |---|---|---|---|---|---|
-| C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | **Deployed 5 Dec** (major version 3). Migrations run on first install, so they are checked in C3. Redeploy after the code freeze | Critical | 1 h | Medium: first production deploy |
-| C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | **Link created 5 Dec** (Sharing with anyone; link in FINAL_SUBMISSION_CHECKLIST.md). Still to do: test it on a second site | Critical | 1.5 h | Medium |
-| C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | Not started | Critical | 1.5 h | Medium |
+| C1 | Production deploy (`forge deploy -e production`) and check that migrations ran | **Done:** production redeployed 8 Dec 13:15 UTC (v3.1.0); migrations confirmed by the fresh install (register loads) | Critical | 1 h | Medium: first production deploy |
+| C2 | Turn on app sharing, get the judge install link, test it on a second (free) developer site | **Done 8 Dec:** install link used on the new site decisiontrail-demo.atlassian.net (production, Jira + Confluence, v3.1.0, "Up to date"). Note: the Confluence box starts **unticked** in Atlassian's install dialog, so README and Devpost must say to tick it | Critical | 1.5 h | Medium |
+| C3 | Fresh-site test: install on an empty site → capture → register → conflict on a new work item | **Partly done 8 Dec:** empty register shows "No decisions recorded yet" + getting-started steps. Still to do: capture from a page and a conflict on a new work item (needs the demo page) | Critical | 1.5 h | Medium |
 | C4 | First-run empty states and a one-line value statement (register, sidebar, byline) | **Done 4 Dec** (v2.9.0): register, sidebar and byline checked live; the empty-register view itself is checked on the fresh site (C3) | Critical | 1.5 h | Low |
 | C5 | Demo data: a new Confluence page captured live; prepared conflicting and non-conflicting work items; tidy the leftovers (open flags on MOBL-61 and MOBL-62; the old MOBL-61 comment, which needs your OK to delete) | Not started | Critical | 3 h | Low–Medium |
 | C6 | Demo video under 5 minutes, public on YouTube | Not started | Critical | 6 h | Medium: Rovo timing between takes |
 | C7 | Devpost form: story, category (Apps for Software Teams), Best Agents bonus (`rovo:agent`), technology explanation, install link, video | Not started | Critical | 2 h | Low |
 | C8 | README (problem, features, install, try-it-in-2-minutes, architecture, permissions, troubleshooting) + LICENSE (MIT, as `package.json` says) | LICENSE and PRIVACY done 5 Dec; **README written 8 Dec** (screenshots to add after the demo data exists) | Critical | 1.5 h | Low |
 | C9 | Personal-data reporting for stored account IDs (needed for the "stores personal data: Yes" declaration) | **Done 5 Dec:** weekly scheduled report, closed accounts erased, 5 tests; first live run expected within a week (check the logs) | Critical | 2 h | Low |
+| C10 | Give the app a proper display name ("Decision Trail" instead of "decision-trail") in Developer Console → Settings, so the install page looks finished | Not started | High | 0.25 h | Low |
 | H1 | Security fix H1: changing a decision's status or superseding it requires edit rights on its source page or work item | **Done 8 Dec (deployed, checked live):** status changes and superseding need edit rights on the source page (page operations API, existing scope) or work item; 6 tests | High | 2 h | Medium: Confluence permission check |
 | H2 | **Needs attention** list on the register: open conflicts with the work item title, decision text and why; actions Review / Link as conflict / Dismiss | **Done 8 Dec (deployed, checked live):** "Needs attention" tab with Review / Link / Dismiss / Open decision | High | 4 h | Medium |
 | H3 | Conflict evidence: show the work item title and the decision text in the sidebar warning and the register detail | **Done 8 Dec (deployed, checked live):** work item title and decision text in the register and sidebar | High | 1.5 h | Low |
@@ -71,7 +72,7 @@ At about 2.5 focused hours a day, Critical + High + Medium fits by 20 Dec with a
 - **Deployed to development and pushed on 8 Dec (commit `1a7202c`), checked live (L25–L29):** register dashboard (H2, H3, H4), H1 edit-rights fix, M1/B4/B5 detail fixes, M2, L5, column widths. Production still runs the 5 Dec version, so redeploy it before sharing the link widely.
 - **Waiting on Aryan:**
   1. ~~deploy and commit this batch~~ (done 8 Dec);
-  2. create the second (fresh) site, which C2, C3, the M3 restricted-user test and recording option A all need.
+  2. ~~create the second (fresh) site~~: **done 8 Dec**, decisiontrail-demo.atlassian.net (Jira project PAY "Payments Platform", Rovo available, Decision Trail installed from the link).
 - **To check later:** the weekly personal-data report has not run yet (no log line from 1–8 Dec). As a weekly job deployed on 5 Dec, it should run by about 12 Dec.
 - **Behind plan by about 2 days:** H1 was planned for 6–7 Dec. The week-2 items (README, fresh-site test, demo data) now start 9–10 Dec.
 

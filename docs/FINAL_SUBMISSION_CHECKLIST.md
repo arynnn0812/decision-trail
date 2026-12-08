@@ -15,18 +15,18 @@ Tick each box only after checking it yourself.
 
 - [ ] Final code committed and pushed (`git status` clean, `origin/main` up to date)
 - [x] `forge lint` shows no errors (5 Dec)
-- [x] `forge deploy -e production` succeeded; production is on major version 3 (5 Dec, 06:03 UTC). Redeploy after the code freeze.
-- [ ] Production migrations ran (register loads with no errors on the production install)
+- [x] `forge deploy -e production` succeeded; production v3.1.0 deployed 8 Dec, 13:15 UTC. Redeploy after the code freeze.
+- [x] Production migrations ran (fresh-site register loads with no errors, 8 Dec)
 - [x] App sharing turned on in the Developer Console (5 Dec): Sharing with anyone; company "Independent developer"; support aryanaggarwal.k90@gmail.com; privacy policy `docs/PRIVACY.md` on GitHub; personal data "Yes" (with a weekly personal-data report built in).
   Install link (Jira + Confluence):
   https://developer.atlassian.com/console/install/3961dc73-a737-4d1f-9383-cb00e17ab910?signature=AYABeC%2FkQzjXrmFaHMFzmOWZYCAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBp98XTtX5Mkh6N%2FM3LQGrNAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMmHMrboUtVHjCjbqQIBEIA7kuUO5j9L35bI5dfGXMQtOOvs89mYTOW2t2swkeIk%2Bj3O6tKYxWf3i67d8wYscQjokYgD2N8xLyFrF0wAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFYPYAT1QJ2IUhYtAkSxS3vAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMemCe4dWEa5z7miMIAgEQgDvtSXWC4QK7MtLudV%2BQYyPiYcW%2BOog0hQvseOJ1JYaKoBt8Wr%2FQxMAJcT9eqbwRLCEagx7cpoSi9%2Fx%2FRgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbkyIyNqs8akm23xE%2BOWTEkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzIL3%2BqsJXT84oMHrECARCAOzbXrPcBiy1EUrQzAeJNN%2F4n7gRuT4HUAYpdFKQLJkMX3pwBqqNTMZ%2F5dfIsINjycjWDicO0VkJH%2B%2BFzAgAAAAAMAAAQAAAAAAAAAAAAAAAAACdjjwx8U04%2Ba6itN46kV3r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKW16Vyr5Ip2DKakQ%2B1BtIqy7QUsm5EQI%2FvY2dtR7T%2BBLDaUHvke3z9nRhQ6LmzAMo%2FAQD9iphHsGT05%2BbQsCLR9Ik%3D&product=jira&product=confluence
-- [ ] Install link tested on a **different, fresh** site:
-  - [ ] Jira and Confluence both installed by one link
-  - [ ] Empty register shows the getting-started steps
+- [ ] Install link tested on a **different, fresh** site (decisiontrail-demo.atlassian.net, installed 8 Dec):
+  - [x] Jira and Confluence both installed by one link (after **ticking Confluence**, which starts unticked)
+  - [x] Empty register shows the getting-started steps
   - [ ] Capture from a page works (Rovo on)
   - [ ] A conflicting new work item shows "May conflict" in the sidebar
   - [ ] Register counts match what was captured
-- [ ] No "DEV" / "(Development)" labels on the production install
+- [ ] No "DEV" / "(Development)" labels on the production install (register: none, 8 Dec; sidebar and byline still to check)
 - [ ] Restricted second user sees only decisions from pages and work items they can open (M3)
 - [ ] H1 fixed: a user without edit rights cannot change a decision's status
 
