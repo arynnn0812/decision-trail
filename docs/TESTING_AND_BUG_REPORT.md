@@ -83,6 +83,20 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | L29 | MOBL-62 sidebar warning includes "The decision: Deploy the service on AWS ECS Fargate rather than Kubernetes." | **PASS** |
 | – | H1 refusal for a user who can view but not edit | NOT RUN live (needs a second, restricted account: M3); covered by 6 tests |
 
+## 3d. End-to-end on production, one-atlas-jjmc (8 Dec)
+
+Production was installed next to development with the Forge CLI (Jira, then Confluence). It has its own empty database, so the development checkpoints are untouched.
+
+| ID | Check | Result |
+|---|---|---|
+| L30 | Production register on first open: empty state plus "Get started in two minutes", no "Development" label | **PASS** |
+| L31 | The installation link can't add Confluence here: "App already installed on this site" (the development install counts); `forge install -e production --site … --product confluence` works | **PASS** (finding: use the CLI when development is already on the site) |
+| L32 | Page "Notifications service: design review" (Mobile Development space) shows "Decisions" next to "Decisions (Development)"; the production agent opens as "Decision Trail" | **PASS** |
+| L33 | Agent finds the 2 decisions (SQS instead of Kafka; FCM instead of a self-hosted gateway) with owner, date, rationale, alternatives and exact quotes, leaves out the open question, and saves only after **Confirm selected**: D-0A415A, D-A68AED | **PASS** |
+| L34 | Both show as accepted in the register, with tiles "2 current decisions" | **PASS** |
+| L35 | New PLAT-33510 "Set up a Kafka cluster for notification jobs": production sidebar shows "May conflict", then "May go against D-0A415A … This work item mentions kafka, which this decision chose against." The development panel shows nothing | **PASS** |
+| L36 | New PLAT-33511 "Fix the typo on the login screen": no warning. Register opens on "Needs attention (1)" with PLAT-33510 | **PASS** |
+
 ## 4. Earlier live results (code unchanged since)
 
 | Date | Result |
@@ -119,10 +133,11 @@ Earlier live results are listed separately with their dates. Nothing below is re
 | B4 | Medium (**fix built 8 Dec**) | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
 | B5 | Low (**fix built 8 Dec**) | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
 | B6 | Low (data) | No history for records created before migration v004 (24 Nov), e.g. D-C56494 | data | Fresh demo data (C5) |
-| B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths (M3) |
+| B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths fixed 8 Dec for 1280 px; still wraps ("D-A68AE" / "D") at about 990 px wide (seen in L34) |
 | B8 | Low | Mixed terms: "Drift" vs "conflict" vs "goes against" | all screens | H5 |
 | B9 | High (judging) | Empty register and sidebar give no guidance on a fresh install | register, sidebar, byline | C4 |
 | B11 | Low | Pressing Enter in the register's Search box doesn't search; you must click **Search** | register | Deferred: UI Kit's Textfield has no key handler, so the search box has to become a Form |
+| B12 | Low | The byline popup draws its buttons first, then the empty-state text pushes them down; a quick click can hit **Ask Decision Trail** instead of **Capture decisions** (happened once in L33; the agent still found and saved both decisions) | `byline.jsx` | Open: show the text and buttons together, or the buttons above the text |
 | B10 | Low | Leftover open conflict flags (MOBL-61 → D-C56494, MOBL-62 → D-6D7CF1) and MOBL-61's old empty-verdict comment | site data | Review before the demo; deleting the comment needs Aryan's OK |
 | – | High (security) | H1: status changes need only view access | resolvers | **Fix built 8 Dec** (edit rights on the source); waiting for deploy |
 
