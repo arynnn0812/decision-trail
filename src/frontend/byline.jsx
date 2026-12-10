@@ -25,6 +25,9 @@ function pageSummary(decisions) {
 
 const App = () => {
   const [decisions, setDecisions] = useState([]);
+  // `loaded` stays false until the first load finishes. Until then only a spinner shows,
+  // so the buttons appear once, in their final place, and can't move under a click.
+  const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -38,6 +41,7 @@ const App = () => {
       setError(`Couldn't load decisions: ${e.message}`);
     } finally {
       setLoading(false);
+      setLoaded(true);
     }
   }, []);
 
@@ -54,27 +58,34 @@ const App = () => {
     }
   };
 
+  if (!loaded) {
+    return (
+      <Box padding="space.100">
+        <Stack space="space.150">
+          <Heading as="h4">Decision Trail</Heading>
+          <Spinner label="Loading decisions" />
+        </Stack>
+      </Box>
+    );
+  }
+
   return (
     <Box padding="space.100">
       <Stack space="space.150">
         <Heading as="h4">Decision Trail</Heading>
-        {loading ? (
-          <Spinner label="Loading decisions" />
-        ) : (
-          <Text>
-            {decisions.length === 0
-              ? 'No decisions captured from this page yet. Click Capture decisions and Decision Trail will find them for you. Nothing is saved until you confirm.'
-              : pageSummary(decisions)}
-          </Text>
-        )}
-        {!loading && decisions.map((d) => <DecisionRow key={d.id} decision={d} showSource={false} />)}
+        <Text>
+          {decisions.length === 0
+            ? 'No decisions captured from this page yet. Click Capture decisions and Decision Trail will find them for you. Nothing is saved until you confirm.'
+            : pageSummary(decisions)}
+        </Text>
+        {decisions.map((d) => <DecisionRow key={d.id} decision={d} showSource={false} />)}
         <ButtonGroup>
           <Button appearance="primary" onClick={() => ask('Capture the decisions from this page.')}>
             Capture decisions
           </Button>
           <Button onClick={() => ask('Which recorded decisions relate to this page?')}>Ask Decision Trail</Button>
-          <Button appearance="subtle" onClick={load}>
-            Refresh
+          <Button appearance="subtle" onClick={load} isDisabled={loading}>
+            {loading ? 'Refreshing…' : 'Refresh'}
           </Button>
         </ButtonGroup>
         {error ? (

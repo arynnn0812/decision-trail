@@ -96,6 +96,11 @@ Production was installed next to development with the Forge CLI (Jira, then Conf
 | L34 | Both show as accepted in the register, with tiles "2 current decisions" | **PASS** |
 | L35 | New PLAT-33510 "Set up a Kafka cluster for notification jobs": production sidebar shows "May conflict", then "May go against D-0A415A … This work item mentions kafka, which this decision chose against." The development panel shows nothing | **PASS** |
 | L36 | New PLAT-33511 "Fix the typo on the login screen": no warning. Register opens on "Needs attention (1)" with PLAT-33510 | **PASS** |
+| L37 | Development 3.3.0 (10 Dec): page popup shows only the heading and a spinner while loading, then the text and all three buttons together | **PASS** (B12 fixed) |
+| L38 | MOBL-62 development panel: spinner only while loading, then the warning and buttons together; **Refresh** keeps the warning on screen and shows "Refreshing…" with Check and Refresh greyed out | **PASS** |
+| L39 | Register "All decisions" at 990 px and 860 px wide: D-6D7CF1 and D-C56494 stay on one line | **PASS** (B7 fixed) |
+| L40 | Register while loading: shows "Needs attention (0)", the **All decisions** tab and the Search buttons, then the tiles push everything down about 120 px and the tab switches to Needs attention | **FAIL** → B13 |
+| L41 | Development, after the B13 fix (10 Dec): register shows only the heading and a spinner, then the tiles, the **Needs attention (2)** tab and both warnings at once | **PASS** (B13 fixed) |
 
 ## 4. Earlier live results (code unchanged since)
 
@@ -133,11 +138,12 @@ Production was installed next to development with the Forge CLI (Jira, then Conf
 | B4 | Medium (**fix built 8 Dec**) | A superseded decision's detail still offers *Mark accepted / Mark proposed / Reject*. `setStatus` clears `superseded_by`, so one click silently undoes the supersede. | `register.jsx`, `db/decisions.js` | Confirmation + status-aware actions (M1) |
 | B5 | Low (**fix built 8 Dec**) | "Replaced by" and "Replaces" refs are not clickable | register detail | M1 |
 | B6 | Low (data) | No history for records created before migration v004 (24 Nov), e.g. D-C56494 | data | Fresh demo data (C5) |
-| B7 | Low | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths fixed 8 Dec for 1280 px; still wraps ("D-A68AE" / "D") at about 990 px wide (seen in L34) |
+| B7 | Low (**fixed 10 Dec**, L39) | Refs wrap mid-word in narrow windows ("D-" / "49CE2" / "A") | register table | Column widths fixed 8 Dec for 1280 px; still wrapped at about 990 px (L34). The Ref cell now has a minimum width, so refs stay on one line |
 | B8 | Low | Mixed terms: "Drift" vs "conflict" vs "goes against" | all screens | H5 |
 | B9 | High (judging) | Empty register and sidebar give no guidance on a fresh install | register, sidebar, byline | C4 |
 | B11 | Low | Pressing Enter in the register's Search box doesn't search; you must click **Search** | register | Deferred: UI Kit's Textfield has no key handler, so the search box has to become a Form |
-| B12 | Low | The byline popup draws its buttons first, then the empty-state text pushes them down; a quick click can hit **Ask Decision Trail** instead of **Capture decisions** (happened once in L33; the agent still found and saved both decisions) | `byline.jsx` | Open: show the text and buttons together, or the buttons above the text |
+| B12 | Low (**fixed 10 Dec**, L37–L38) | The byline popup draws its buttons first, then the empty-state text pushes them down; a quick click can hit **Ask Decision Trail** instead of **Capture decisions** (happened once in L33; the agent still found and saved both decisions) | `byline.jsx`, `panel.jsx` | Both now show only a spinner until the first load finishes. The Jira panel had the same fault, with **Link as conflict** and **Dismiss** able to move under a click |
+| B13 | Low (**fixed 10 Dec**, L41) | Register while loading shows "Needs attention (0)", the wrong tab and the buttons; then the tiles and warnings push everything down, so a click can land on **Link as conflict** or **Dismiss** (L40) | `register.jsx` | Shows only the heading and a spinner until the first load finishes |
 | B10 | Low | Leftover open conflict flags (MOBL-61 → D-C56494, MOBL-62 → D-6D7CF1) and MOBL-61's old empty-verdict comment | site data | Review before the demo; deleting the comment needs Aryan's OK |
 | – | High (security) | H1: status changes need only view access | resolvers | **Fix built 8 Dec** (edit rights on the source); waiting for deploy |
 

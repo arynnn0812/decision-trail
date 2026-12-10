@@ -346,6 +346,10 @@ const StatTile = ({ value, label }) => (
 
 const tabPanelStyle = xcss({ paddingBlockStart: 'space.200', width: '100%' });
 
+// Keeps a ref like "D-A68AED" on one line: the cell can't shrink below this width,
+// even when the window is narrow (B7).
+const refCellStyle = xcss({ minWidth: '5.5rem' });
+
 /** One work item that may go against (or relate to) an accepted decision, with the evidence. */
 const AttentionItem = ({ flag, busy, onReview, onLink, onDismiss, onOpen }) => (
   <SectionMessage
@@ -394,6 +398,10 @@ const App = () => {
   const [stats, setStats] = useState(null);
   // Which tab is open: chosen after the first load (Needs attention if anything needs it).
   const [tab, setTab] = useState(null);
+  // False until the first load finishes. Until then only the heading and a spinner show,
+  // so the tiles, tabs and buttons appear once, in their final places, and a click can't
+  // land on "Link as conflict" or "Dismiss" when the page fills in.
+  const [loaded, setLoaded] = useState(false);
   const [busyFlag, setBusyFlag] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -411,6 +419,7 @@ const App = () => {
       setError(`Couldn't load decisions: ${e.message}`);
     } finally {
       setLoading(false);
+      setLoaded(true);
     }
   }, [filter, appliedQuery]);
 
@@ -461,7 +470,14 @@ const App = () => {
   const rows = decisions.map((d) => ({
     key: d.id,
     cells: [
-      { key: d.ref, content: <Strong>{d.ref}</Strong> },
+      {
+        key: d.ref,
+        content: (
+          <Box xcss={refCellStyle}>
+            <Strong>{d.ref}</Strong>
+          </Box>
+        ),
+      },
       { key: d.title.toLowerCase(), content: <Text>{d.title}</Text> },
       { key: d.status, content: <StatusLozenge status={d.status} /> },
       { key: d.decidedOn ?? '', content: <Text>{d.decidedOn ?? '—'}</Text> },
@@ -516,6 +532,15 @@ const App = () => {
       {summary && !isEmptySite ? <Text>{summary}</Text> : null}
     </Stack>
   );
+
+  if (!loaded) {
+    return (
+      <Stack space="space.200">
+        {header}
+        <Spinner label="Loading decisions" />
+      </Stack>
+    );
+  }
 
   if (isEmptySite) {
     return (

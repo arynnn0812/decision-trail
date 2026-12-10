@@ -46,6 +46,11 @@ const App = () => {
   const [drift, setDrift] = useState([]);
   const [hiddenCount, setHiddenCount] = useState(0);
   const [selected, setSelected] = useState(null);
+  // `loaded` stays false until the first load finishes. Until then only a spinner shows, so
+  // the warnings and buttons appear together and a click meant for "Ask Decision Trail"
+  // can't land on "Link as conflict" or "Dismiss" when a warning arrives. Later reloads
+  // keep the current content on screen.
+  const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -64,6 +69,7 @@ const App = () => {
       setError(`Couldn't load decisions: ${e.message}`);
     } finally {
       setLoading(false);
+      setLoaded(true);
     }
   }, []);
 
@@ -105,54 +111,50 @@ const App = () => {
         : 'Nothing in this work item goes against an accepted decision.'
     );
 
+  if (!loaded) return <Spinner label="Loading decisions" />;
+
   return (
     <Stack space="space.150">
-      {!loading &&
-        drift.map((flag) => (
-          <DriftWarning
-            key={flag.ref}
-            flag={flag}
-            issueKey={issueKey}
-            busy={busy}
-            onReview={(f) =>
-              ask(
-                `Does ${issueKey} go against decision ${f.ref}? Check the work item and the decision, then tell me.`
-              )
-            }
-            onLink={(f) =>
-              change('linkDrift', { ref: f.ref, linkType: f.kind === 'conflict' ? 'conflicts' : 'affects' }, `Linked ${f.ref}.`)
-            }
-            onDismiss={(f) => change('dismissDrift', { ref: f.ref }, `Dismissed the warning for ${f.ref}.`)}
-          />
-        ))}
+      {drift.map((flag) => (
+        <DriftWarning
+          key={flag.ref}
+          flag={flag}
+          issueKey={issueKey}
+          busy={busy}
+          onReview={(f) =>
+            ask(
+              `Does ${issueKey} go against decision ${f.ref}? Check the work item and the decision, then tell me.`
+            )
+          }
+          onLink={(f) =>
+            change('linkDrift', { ref: f.ref, linkType: f.kind === 'conflict' ? 'conflicts' : 'affects' }, `Linked ${f.ref}.`)
+          }
+          onDismiss={(f) => change('dismissDrift', { ref: f.ref }, `Dismissed the warning for ${f.ref}.`)}
+        />
+      ))}
 
-      {loading ? (
-        <Spinner label="Loading decisions" />
-      ) : (
-        <Text>
-          {decisions.length > 0
-            ? `${decisions.length} decision${decisions.length === 1 ? '' : 's'} linked to this work item:`
-            : drift.length > 0
-              ? 'No decisions linked to this work item yet.'
-              : "No decisions linked to this work item yet. Decision Trail checks new and edited work items against your team's accepted decisions, and warns you here if one may be at odds."}
-        </Text>
-      )}
-      {!loading &&
-        decisions.map((d) => (
-          <DecisionRow
-            key={d.id}
-            decision={d}
-            busy={busy}
-            onUnlink={d.linkType && d.linkType !== 'source' ? () => change('unlinkDecision', { ref: d.ref }) : undefined}
-          />
-        ))}
-      {!loading && hiddenCount > 0 ? (
+      <Text>
+        {decisions.length > 0
+          ? `${decisions.length} decision${decisions.length === 1 ? '' : 's'} linked to this work item:`
+          : drift.length > 0
+            ? 'No decisions linked to this work item yet.'
+            : "No decisions linked to this work item yet. Decision Trail checks new and edited work items against your team's accepted decisions, and warns you here if one may be at odds."}
+      </Text>
+      {decisions.map((d) => (
+        <DecisionRow
+          key={d.id}
+          decision={d}
+          busy={busy}
+          onUnlink={d.linkType && d.linkType !== 'source' ? () => change('unlinkDecision', { ref: d.ref }) : undefined}
+        />
+      ))}
+      {hiddenCount > 0 ? (
         <Text>
           {`${hiddenCount} more linked decision${hiddenCount === 1 ? ' comes' : 's come'} from pages or work items you can't open.`}
         </Text>
       ) : null}
 
-      {!loading && options.length > 0 ? (
+      {options.length > 0 ? (
         <Stack space="space.050">
           <Label labelFor="decision-picker">Link a recorded decision</Label>
           <Select
@@ -180,11 +182,11 @@ const App = () => {
           Ask Decision Trail
         </Button>
         <Button onClick={() => ask('Capture the decisions from this work item.')}>Capture decisions</Button>
-        <Button onClick={checkDrift} isDisabled={busy}>
+        <Button onClick={checkDrift} isDisabled={busy || loading}>
           Check against decisions
         </Button>
-        <Button appearance="subtle" onClick={load} isDisabled={busy}>
-          Refresh
+        <Button appearance="subtle" onClick={load} isDisabled={busy || loading}>
+          {loading ? 'Refreshing…' : 'Refresh'}
         </Button>
       </Inline>
       {notice ? (
