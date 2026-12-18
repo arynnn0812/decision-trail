@@ -15,7 +15,7 @@ Tick each box only after checking it yourself.
 
 - [ ] Final code committed and pushed (`git status` clean, `origin/main` up to date)
 - [x] `forge lint` shows no errors (5 Dec)
-- [x] `forge deploy -e production` succeeded; production v3.1.0 deployed 8 Dec, 13:15 UTC. Redeploy after the code freeze.
+- [x] `forge deploy -e production` succeeded; production **3.2.0** deployed 10 Dec (final code unless a bug turns up). Redeploy only for a bug fix after the 14 Dec freeze.
 - [x] Production migrations ran (fresh-site register loads with no errors, 8 Dec)
 - [x] App sharing turned on in the Developer Console (5 Dec): Sharing with anyone; company "Independent developer"; support aryanaggarwal.k90@gmail.com; privacy policy `docs/PRIVACY.md` on GitHub; personal data "Yes" (with a weekly personal-data report built in).
   Install link (Jira + Confluence):
@@ -23,12 +23,12 @@ Tick each box only after checking it yourself.
 - [ ] Install link tested on a **different, fresh** site (decisiontrail-demo.atlassian.net, installed 8 Dec):
   - [x] Jira and Confluence both installed by one link (after **ticking Confluence**, which starts unticked)
   - [x] Empty register shows the getting-started steps
-  - [ ] Capture from a page works (Rovo on)
-  - [ ] A conflicting new work item shows "May conflict" in the sidebar
-  - [ ] Register counts match what was captured
-- [ ] No "DEV" / "(Development)" labels on the production install (register: none, 8 Dec; sidebar and byline still to check)
+  - [x] Capture from a page works (Rovo on): tested 8 Dec on the production install at one-atlas-jjmc, because the free decisiontrail-demo site has no Rovo (L33)
+  - [x] A conflicting new work item shows "May conflict" in the sidebar (PLAT-33510, L35)
+  - [x] Register counts match what was captured (L34, L36)
+- [x] No "DEV" / "(Development)" labels on the production install: register, sidebar and byline checked 8–10 Dec (L30–L42)
 - [ ] Restricted second user sees only decisions from pages and work items they can open (M3)
-- [ ] H1 fixed: a user without edit rights cannot change a decision's status
+- [x] H1 fixed: a user without edit rights cannot change a decision's status (deployed 8 Dec; 6 tests. The live refusal needs the restricted user above)
 
 ## B. Checkpoints that must still hold on the development site
 
@@ -51,9 +51,9 @@ Tick each box only after checking it yourself.
   - [ ] optional Automation recipe
   - [ ] troubleshooting (blocked `*.atlassian-dev.net` DNS)
 - [x] LICENSE (MIT, matching `package.json`), added 5 Dec
-- [x] `tests/` with `npm test` passing (32 tests, 5 Dec)
+- [x] `tests/` with `npm test` passing (40 tests, 10 Dec)
 - [ ] `docs/` updated: these six documents plus the earlier audit set; the remaining-work table shows the final status
-- [ ] Automation flow exported to `docs/automation/` (no personal tokens in the export)
+- [ ] ~~Automation flow exported to `docs/automation/`~~ Optional since 10 Dec: the README gives the rule step by step
 - [x] Repo made public on 5 Dec, after a check of all commits found no secrets (needed for the privacy-policy link)
 
 ## D. Demo video

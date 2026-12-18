@@ -101,6 +101,7 @@ Production was installed next to development with the Forge CLI (Jira, then Conf
 | L39 | Register "All decisions" at 990 px and 860 px wide: D-6D7CF1 and D-C56494 stay on one line | **PASS** (B7 fixed) |
 | L40 | Register while loading: shows "Needs attention (0)", the **All decisions** tab and the Search buttons, then the tiles push everything down about 120 px and the tab switches to Needs attention | **FAIL** → B13 |
 | L41 | Development, after the B13 fix (10 Dec): register shows only the heading and a spinner, then the tiles, the **Needs attention (2)** tab and both warnings at once | **PASS** (B13 fixed) |
+| L42 | Production 3.2.0 (10 Dec): design review popup shows a spinner, then "2 current decisions" (D-A68AED, D-0A415A) with the buttons; PLAT-33510's production panel shows a spinner, then the D-0A415A warning and buttons together | **PASS** |
 
 ## 4. Earlier live results (code unchanged since)
 
